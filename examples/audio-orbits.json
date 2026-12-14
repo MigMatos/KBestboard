@@ -1,0 +1,8 @@
+{
+  "api_version": 1,
+  "id": "audio-orbits",
+  "name": "Órbitas de audio",
+  "description": "Anillos animados multiplicados por la intensidad musical. La fuente de audio se activa al previsualizar este efecto.",
+  "hue": ["x", 0.5, "-", "y", 0.5, "-", "atan2", 6.283185, "/", "t", 0.1, "*", "+"],
+  "intensity": ["x", 0.5, "-", "abs", "y", 0.5, "-", "abs", "+", 12, "*", "t", 2, "*", "-", "sin", 1, "+", 0.5, "*", "audio", "*"]
+}

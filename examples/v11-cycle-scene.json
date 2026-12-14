@@ -1,0 +1,231 @@
+{
+  "name": "Three breathing cycles",
+  "blackout": [],
+  "layers": [
+    {
+      "name": "breathe",
+      "engine": "breathe",
+      "enabled": true,
+      "opacity": 1,
+      "blend": "normal",
+      "speed": 0.65,
+      "scale": 1,
+      "angle": 0,
+      "palette": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "color_mode": "single",
+      "mask": [],
+      "reverse": false,
+      "seed": 1,
+      "period_ms": 2400,
+      "intensity_min": 0,
+      "intensity_max": 1,
+      "cycle_steps": [
+        {
+          "name": "Red",
+          "cycles": 1,
+          "layers": [
+            {
+              "name": "solid",
+              "engine": "solid",
+              "enabled": true,
+              "opacity": 1,
+              "blend": "normal",
+              "speed": 0.65,
+              "scale": 1,
+              "angle": 0,
+              "palette": [
+                [
+                  1,
+                  0,
+                  0
+                ]
+              ],
+              "color_mode": "single",
+              "mask": [],
+              "reverse": false,
+              "seed": 1
+            }
+          ]
+        },
+        {
+          "name": "Two halves",
+          "cycles": 1,
+          "layers": [
+            {
+              "name": "solid",
+              "engine": "solid",
+              "enabled": true,
+              "opacity": 1,
+              "blend": "normal",
+              "speed": 0.65,
+              "scale": 1,
+              "angle": 0,
+              "palette": [
+                [
+                  0,
+                  1,
+                  0
+                ]
+              ],
+              "color_mode": "single",
+              "mask": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                82,
+                83,
+                84,
+                85,
+                95
+              ],
+              "reverse": false,
+              "seed": 1
+            },
+            {
+              "name": "solid",
+              "engine": "solid",
+              "enabled": true,
+              "opacity": 1,
+              "blend": "normal",
+              "speed": 0.65,
+              "scale": 1,
+              "angle": 0,
+              "palette": [
+                [
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "color_mode": "single",
+              "mask": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                77,
+                78,
+                79,
+                80,
+                81,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94
+              ],
+              "reverse": false,
+              "seed": 1
+            }
+          ]
+        },
+        {
+          "name": "Wave",
+          "cycles": 1,
+          "layers": [
+            {
+              "name": "wave",
+              "engine": "wave",
+              "enabled": true,
+              "opacity": 1,
+              "blend": "normal",
+              "speed": 0.65,
+              "scale": 1,
+              "angle": 0,
+              "palette": [
+                [
+                  1,
+                  0,
+                  1
+                ]
+              ],
+              "color_mode": "rgb",
+              "mask": [],
+              "reverse": false,
+              "seed": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

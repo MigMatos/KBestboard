@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "devices": [
+    {
+      "model": "K500-B94 RGB",
+      "status": "descriptor-confirmed",
+      "transport": "k500-b94-0103",
+      "color_model": "rgb",
+      "connection": "wired",
+      "source": "https://driver.machenike.com/drivers/10daishipin/K500_B94_UserManual.pdf",
+      "ids_are_transport_proof": false
+    },
+    {
+      "model": "K500-B94 Mixed Light",
+      "status": "research-only",
+      "transport": null,
+      "color_model": "fixed-per-key-candidate",
+      "per_key_brightness": "unverified",
+      "layout": "ABNT2 per manufacturer",
+      "connection": "wired",
+      "source": "https://global.machenike.com/products/k500-b94_mixed-light",
+      "static_application_ids": {
+        "wired": "258A:002A"
+      },
+      "ids_are_transport_proof": false
+    },
+    {
+      "model": "K500 Pro-B94",
+      "status": "research-only",
+      "transport": null,
+      "color_model": "unverified",
+      "connection": "wired/bluetooth/2.4GHz per manufacturer",
+      "source": "https://global.machenike.com/products/k500pro",
+      "static_application_ids": {
+        "wired": "258A:010C",
+        "wireless": "3554:FA09"
+      },
+      "ids_are_transport_proof": false
+    },
+    {
+      "model": "K500F-B94 / K500F-B94W",
+      "status": "research-only-exact-suffix-required",
+      "transport": null,
+      "color_model": "unverified",
+      "connection": "unverified for exact suffix",
+      "source": "https://global.machenike.com/pages/download",
+      "static_application_ids": {
+        "wired": "258A:010C",
+        "wireless": "3554:FA09"
+      },
+      "ids_are_transport_proof": false
+    },
+    {
+      "model": "K500F (81-key listing)",
+      "status": "research-only-different-geometry",
+      "transport": null,
+      "color_model": "unverified",
+      "connection": "wired per manufacturer",
+      "source": "https://global.machenike.com/products/k500f",
+      "ids_are_transport_proof": false
+    },
+    {
+      "model": "K500-B61 ISO",
+      "status": "research-only-different-geometry",
+      "transport": null,
+      "color_model": "unverified",
+      "connection": "wired",
+      "source": "https://global.machenike.com/products/k500-b61-iso",
+      "ids_are_transport_proof": false
+    }
+  ]
+}

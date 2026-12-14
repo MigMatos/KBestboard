@@ -1,0 +1,85 @@
+name: Windows build and release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        shell: pwsh
+        run: rustup toolchain install stable --profile minimal --component clippy --component rustfmt
+      - name: Validate public sources and paired manuals
+        shell: pwsh
+        run: |
+          python scripts/check_publication.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/check_locales.py
+      - name: Build portable
+        shell: pwsh
+        run: ./scripts/build.ps1 -Release -OutputDirectory dist/KBestboard-1.2.0
+      - name: Rust checks
+        shell: pwsh
+        run: |
+          cargo fmt --all -- --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --workspace --locked --release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo clippy --workspace --locked --release -- -D warnings
+      - name: Software IPC and editor checks
+        shell: pwsh
+        run: |
+          python tests/integration.py --host dist/KBestboard-1.2.0/kbestboard-host.exe --output test-output/ci-integration
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/api_v11.py --host dist/KBestboard-1.2.0/kbestboard-host.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/portability.py --host dist/KBestboard-1.2.0/kbestboard-host.exe
+      - name: Package without personal data
+        shell: pwsh
+        run: python scripts/package.py --portable dist/KBestboard-1.2.0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: kbestboard-windows-x64
+          path: |
+            dist/*-portable.zip
+            dist/*-source.zip
+            dist/*.sha256
+          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: kbestboard-windows-x64
+          path: release-assets
+      - name: Publish tagged version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"').Matches[0].Groups[1].Value
+          if ($env:RELEASE_TAG -ne "v$version") { throw 'Tag must match the workspace version' }
+          $files = Get-ChildItem -LiteralPath release-assets -File | Select-Object -ExpandProperty FullName
+          gh release create $env:RELEASE_TAG @files --verify-tag --title "KBestboard $version" --notes-file docs/en/RELEASE.md
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

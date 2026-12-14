@@ -1,0 +1,8 @@
+{
+  "api_version": 1,
+  "id": "aurora-custom",
+  "name": "Aurora de bolsillo",
+  "description": "Una cortina sinuosa: modifica las frecuencias para inventar un nuevo movimiento.",
+  "hue": ["x", 0.5, "*", "t", 0.07, "*", "+"],
+  "intensity": ["y", 8, "*", "x", 6, "*", "t", "+", "sin", 2, "*", "+", "t", "-", "sin", 1, "+", 0.5, "*"]
+}

@@ -1,0 +1,8 @@
+{
+  "api_version": 1,
+  "id": "radial-entry",
+  "name": "Apertura circular personalizada",
+  "description": "Para entrada/salida de perfil: t es el progreso 0–1. En iluminación normal, t sigue siendo tiempo en segundos.",
+  "hue": ["x", "y", "+", 0.5, "*"],
+  "intensity": ["t", "x", 0.5, "-", "x", 0.5, "-", "*", "y", 0.5, "-", "y", 0.5, "-", "*", "+", "sqrt", "-", 10, "*", "clamp"]
+}

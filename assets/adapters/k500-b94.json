@@ -1,0 +1,10 @@
+{
+  "id":"k500-b94-0103",
+  "vendor_id":9610,
+  "product_id":73,
+  "revision":259,
+  "usage_page":65280,
+  "usage":1,
+  "feature_report_length":382,
+  "transport":"confirmed-volatile-rgb"
+}

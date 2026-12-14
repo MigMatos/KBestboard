@@ -1,0 +1,669 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "id": "general",
+      "name": "General",
+      "rules": [],
+      "scene": {
+        "name": "Aurora · Estudio",
+        "layers": [
+          {
+            "name": "aurora",
+            "engine": "aurora",
+            "enabled": true,
+            "opacity": 1.0,
+            "blend": "normal",
+            "speed": 0.65,
+            "scale": 1.0,
+            "angle": 0.0,
+            "palette": [
+              [
+                0.1,
+                0.8,
+                1.0
+              ],
+              [
+                0.55,
+                0.22,
+                1.0
+              ],
+              [
+                1.0,
+                0.12,
+                0.5
+              ]
+            ],
+            "color_mode": "palette",
+            "audio_orientation": "horizontal",
+            "audio_gain": 2.5,
+            "audio_floor": 0.0,
+            "clock_seconds": "off",
+            "clock_24h": true,
+            "clock_blink": true,
+            "pixel_frames": [],
+            "exclude_mask": [],
+            "activity": "all",
+            "brightness": 1.0,
+            "period_ms": 0,
+            "audio_input_min": 0.0,
+            "audio_input_max": 1.0,
+            "mask": [],
+            "reverse": false,
+            "seed": 1
+          }
+        ],
+        "blackout": []
+      },
+      "assignments": {},
+      "remaps": {},
+      "entry": {
+        "effect": "none",
+        "duration_ms": 900,
+        "reverse": false,
+        "palette": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "tint": false,
+        "color_style": "preserve",
+        "origin": "retained",
+        "origin_keys": []
+      },
+      "exit": {
+        "effect": "none",
+        "duration_ms": 900,
+        "reverse": false,
+        "palette": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "tint": false,
+        "color_style": "preserve",
+        "origin": "retained",
+        "origin_keys": []
+      }
+    },
+    {
+      "id": "music-wasd",
+      "name": "Música + WASD RGB",
+      "rules": [],
+      "scene": {
+        "blackout": [
+          1
+        ],
+        "layers": [
+          {
+            "activity": "all",
+            "angle": 0.0,
+            "audio_floor": 0.03999999910593033,
+            "audio_gain": 2.5,
+            "audio_input_max": 0.25,
+            "audio_input_min": 0.0,
+            "audio_orientation": "horizontal",
+            "blend": "normal",
+            "brightness": 1.0,
+            "clock_24h": true,
+            "clock_blink": true,
+            "clock_seconds": "off",
+            "color_mode": "single",
+            "enabled": true,
+            "engine": "audio_pulse",
+            "exclude_mask": [],
+            "mask": [],
+            "name": "Música · azul",
+            "opacity": 1.0,
+            "palette": [
+              [
+                0.05000000074505806,
+                0.30000001192092896,
+                1.0
+              ]
+            ],
+            "period_ms": 0,
+            "pixel_frames": [],
+            "reverse": false,
+            "scale": 1.0,
+            "seed": 1,
+            "speed": 0.6499999761581421
+          },
+          {
+            "activity": "all",
+            "angle": 0.0,
+            "audio_floor": 0.0,
+            "audio_gain": 2.5,
+            "audio_input_max": 1.0,
+            "audio_input_min": 0.0,
+            "audio_orientation": "horizontal",
+            "blend": "normal",
+            "brightness": 1.0,
+            "clock_24h": true,
+            "clock_blink": true,
+            "clock_seconds": "off",
+            "color_mode": "rgb",
+            "enabled": true,
+            "engine": "blink",
+            "exclude_mask": [],
+            "mask": [
+              36,
+              55,
+              56,
+              57
+            ],
+            "name": "WASD · parpadeo RGB",
+            "opacity": 1.0,
+            "palette": [
+              [
+                0.10000000149011612,
+                0.800000011920929,
+                1.0
+              ],
+              [
+                0.550000011920929,
+                0.2199999988079071,
+                1.0
+              ],
+              [
+                1.0,
+                0.11999999731779099,
+                0.5
+              ]
+            ],
+            "period_ms": 2000,
+            "pixel_frames": [],
+            "reverse": false,
+            "scale": 1.0,
+            "seed": 1,
+            "speed": 0.6499999761581421
+          }
+        ],
+        "name": "WASD RGB + música · Esc apagado"
+      },
+      "assignments": {},
+      "remaps": {},
+      "entry": {
+        "effect": "radial",
+        "duration_ms": 1200,
+        "reverse": false,
+        "palette": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "tint": false,
+        "color_style": "preserve",
+        "origin": "retained",
+        "origin_keys": []
+      },
+      "exit": {
+        "effect": "radial",
+        "duration_ms": 1200,
+        "reverse": true,
+        "palette": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "tint": false,
+        "color_style": "preserve",
+        "origin": "retained",
+        "origin_keys": []
+      }
+    },
+    {
+      "id": "clock",
+      "name": "Reloj en tiempo real",
+      "rules": [],
+      "scene": {
+        "blackout": [],
+        "layers": [
+          {
+            "activity": "all",
+            "angle": 0.0,
+            "audio_floor": 0.0,
+            "audio_gain": 2.5,
+            "audio_input_max": 1.0,
+            "audio_input_min": 0.0,
+            "audio_orientation": "horizontal",
+            "blend": "normal",
+            "brightness": 1.0,
+            "clock_24h": true,
+            "clock_blink": true,
+            "clock_seconds": "off",
+            "color_mode": "palette",
+            "enabled": true,
+            "engine": "clock",
+            "exclude_mask": [],
+            "mask": [],
+            "name": "Reloj matricial",
+            "opacity": 1.0,
+            "palette": [
+              [
+                0.10000000149011612,
+                0.800000011920929,
+                1.0
+              ],
+              [
+                0.550000011920929,
+                0.2199999988079071,
+                1.0
+              ],
+              [
+                1.0,
+                0.11999999731779099,
+                0.5
+              ]
+            ],
+            "period_ms": 0,
+            "pixel_frames": [],
+            "reverse": false,
+            "scale": 1.0,
+            "seed": 38,
+            "speed": 0.6499999761581421
+          }
+        ],
+        "name": "Reloj matricial · Continuo"
+      },
+      "assignments": {},
+      "remaps": {},
+      "entry": {
+        "effect": "radial",
+        "duration_ms": 1200,
+        "reverse": false,
+        "palette": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "tint": false,
+        "color_style": "preserve",
+        "origin": "retained",
+        "origin_keys": []
+      },
+      "exit": {
+        "effect": "radial",
+        "duration_ms": 1200,
+        "reverse": true,
+        "palette": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "tint": false,
+        "color_style": "preserve",
+        "origin": "retained",
+        "origin_keys": []
+      }
+    },
+    {
+      "id": "audio-bars",
+      "name": "Barras de audio",
+      "rules": [],
+      "scene": {
+        "blackout": [],
+        "layers": [
+          {
+            "activity": "all",
+            "angle": 0.0,
+            "audio_floor": 0.0,
+            "audio_gain": 2.5,
+            "audio_input_max": 1.0,
+            "audio_input_min": 0.0,
+            "audio_orientation": "horizontal",
+            "blend": "normal",
+            "brightness": 1.0,
+            "clock_24h": true,
+            "clock_blink": true,
+            "clock_seconds": "off",
+            "color_mode": "palette",
+            "enabled": true,
+            "engine": "equalizer",
+            "exclude_mask": [],
+            "mask": [],
+            "name": "Ecualizador",
+            "opacity": 1.0,
+            "palette": [
+              [
+                0.10000000149011612,
+                0.800000011920929,
+                1.0
+              ],
+              [
+                0.550000011920929,
+                0.2199999988079071,
+                1.0
+              ],
+              [
+                1.0,
+                0.11999999731779099,
+                0.5
+              ]
+            ],
+            "period_ms": 0,
+            "pixel_frames": [],
+            "reverse": false,
+            "scale": 1.0,
+            "seed": 32,
+            "speed": 0.6499999761581421
+          }
+        ],
+        "name": "Ecualizador · Continuo"
+      },
+      "assignments": {},
+      "remaps": {},
+      "entry": {
+        "effect": "radial",
+        "duration_ms": 1200,
+        "reverse": false,
+        "palette": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "tint": false,
+        "color_style": "preserve",
+        "origin": "retained",
+        "origin_keys": []
+      },
+      "exit": {
+        "effect": "radial",
+        "duration_ms": 1200,
+        "reverse": true,
+        "palette": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "tint": false,
+        "color_style": "preserve",
+        "origin": "retained",
+        "origin_keys": []
+      }
+    },
+    {
+      "id": "screen-audio",
+      "name": "Pantalla + audio",
+      "rules": [],
+      "scene": {
+        "blackout": [],
+        "layers": [
+          {
+            "activity": "all",
+            "angle": 0.0,
+            "audio_floor": 0.0,
+            "audio_gain": 2.5,
+            "audio_input_max": 1.0,
+            "audio_input_min": 0.0,
+            "audio_orientation": "horizontal",
+            "blend": "normal",
+            "brightness": 1.0,
+            "clock_24h": true,
+            "clock_blink": true,
+            "clock_seconds": "off",
+            "color_mode": "palette",
+            "enabled": true,
+            "engine": "screen",
+            "exclude_mask": [],
+            "mask": [],
+            "name": "Colores de pantalla",
+            "opacity": 1.0,
+            "palette": [
+              [
+                0.10000000149011612,
+                0.800000011920929,
+                1.0
+              ],
+              [
+                0.550000011920929,
+                0.2199999988079071,
+                1.0
+              ],
+              [
+                1.0,
+                0.11999999731779099,
+                0.5
+              ]
+            ],
+            "period_ms": 0,
+            "pixel_frames": [],
+            "reverse": false,
+            "scale": 1.0,
+            "seed": 1,
+            "speed": 0.6499999761581421
+          },
+          {
+            "activity": "all",
+            "angle": 0.0,
+            "audio_floor": 0.0,
+            "audio_gain": 2.5,
+            "audio_input_max": 1.0,
+            "audio_input_min": 0.0,
+            "audio_orientation": "horizontal",
+            "blend": "multiply",
+            "brightness": 1.0,
+            "clock_24h": true,
+            "clock_blink": true,
+            "clock_seconds": "off",
+            "color_mode": "single",
+            "enabled": true,
+            "engine": "equalizer",
+            "exclude_mask": [],
+            "mask": [],
+            "name": "Brillo por audio",
+            "opacity": 1.0,
+            "palette": [
+              [
+                1.0,
+                1.0,
+                1.0
+              ]
+            ],
+            "period_ms": 0,
+            "pixel_frames": [],
+            "reverse": false,
+            "scale": 1.0,
+            "seed": 1,
+            "speed": 0.6499999761581421
+          }
+        ],
+        "name": "Pantalla + barras horizontales"
+      },
+      "assignments": {},
+      "remaps": {},
+      "entry": {
+        "effect": "radial",
+        "duration_ms": 1200,
+        "reverse": false,
+        "palette": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "tint": false,
+        "color_style": "preserve",
+        "origin": "retained",
+        "origin_keys": []
+      },
+      "exit": {
+        "effect": "radial",
+        "duration_ms": 1200,
+        "reverse": true,
+        "palette": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "tint": false,
+        "color_style": "preserve",
+        "origin": "retained",
+        "origin_keys": []
+      }
+    }
+  ],
+  "manual_profile": null,
+  "groups": {
+    "WASD": [
+      36,
+      55,
+      56,
+      57
+    ]
+  },
+  "macros": [],
+  "settings": {
+    "brightness": 1,
+    "render_fps": 20,
+    "device_fps": 12,
+    "high_performance": false,
+    "auto_connect_lighting": false,
+    "display_off": {
+      "mode": "off"
+    },
+    "device_brightness_limit": 255,
+    "paused": false,
+    "reduced_motion": false,
+    "start_with_windows": false,
+    "capture": {
+      "video_fps": 1,
+      "monitor": 0,
+      "follow_active_monitor": true,
+      "region": null,
+      "fallback": [
+        0.12,
+        0.18,
+        0.3
+      ],
+      "audio_device": "",
+      "audio_fps": 30,
+      "application": "",
+      "application_foreground_only": false
+    },
+    "light_theme": false,
+    "language": "en",
+    "onboarding_completed": false,
+    "keyboard_layout": ""
+  },
+  "external_groups": []
+}
