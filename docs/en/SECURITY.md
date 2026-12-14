@@ -9,6 +9,7 @@ KBestboard is a local user application, not a sandbox against other code running
 - Plugins cannot modify keys outside both their approved reservation and active profile policy. Layout JSON never expands the USB allowlist. Only the compiled exact descriptor/revision/report format can receive output.
 - Expression effects are bounded, non-native programs without I/O. Requests/configuration, layers, frames, layouts and capture regions are validated and size bounded. Diagnostic ring entries and client/operation counters are bounded; control characters and oversized text are removed before logging.
 - Source publication scans tracked paths, paired manuals, credential patterns and personal paths. Source ZIPs use tracked files; portable ZIPs use a strict allowlist and safe starter settings. Logs/backups/assistant state/manufacturer packages are excluded.
+- Build scripts remap compiler source paths; the archive checker rejects embedded workspace/user-profile paths in shipped executables and verifies every manifest hash and safe startup default.
 - CI builds with read-only repository permission. Only validated version tags reach a separate write-enabled release job; actions are commit-pinned, and PR text is not interpolated into shell code.
 
 ## Focused fixes in 1.2

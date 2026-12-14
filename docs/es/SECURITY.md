@@ -1,5 +1,7 @@
 # Modelo de seguridad y reportes
 
+La compilación remapea rutas del compilador. El comprobador de ZIP rechaza rutas del workspace/perfil de usuario incrustadas en ejecutables y verifica todos los hashes y valores seguros de primer arranque. Fuentes y recursos generados se comprueban por separado antes de publicar.
+
 KBestboard es una aplicación local del usuario, no una barrera contra código de la misma cuenta de Windows. Un administrador o programa que pueda reemplazar binarios/datos del portable queda fuera de esa frontera. No guardes tokens ni perfiles personales en el repositorio público.
 
 ## Límites aplicados

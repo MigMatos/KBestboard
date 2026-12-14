@@ -49,6 +49,22 @@ try:
     assert len(call('status')['frame']['colors']) == 104
     assert call('hello')['layout']['id'] == layout['id']
     assert not call('status')['lighting']['connected']
+    host.terminate()
+    host.wait(timeout=10)
+    host = subprocess.Popen([str(exe), '--headless', '--no-lighting', '--test-signals',
+                             '--pipe', pipe, '--data', str(data)], stdout=log, stderr=log,
+                            creationflags=subprocess.CREATE_NO_WINDOW)
+    for _ in range(100):
+        try:
+            hello = call('hello')
+            break
+        except OSError:
+            time.sleep(.1)
+    else:
+        raise RuntimeError('Custom-layout restart failed')
+    assert len(call('status')['frame']['colors']) == 104
+    config = hello['config']
+    revision = hello['revision']
     config['settings']['keyboard_layout'] = 'k500-b94-en'
     for language in ('en', 'es', 'ko', 'zh-CN', 'ru'):
         config['settings']['language'] = language

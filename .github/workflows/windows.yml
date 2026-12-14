@@ -48,7 +48,10 @@ jobs:
           python tests/portability.py --host dist/KBestboard-1.2.0/kbestboard-host.exe
       - name: Package without personal data
         shell: pwsh
-        run: python scripts/package.py --portable dist/KBestboard-1.2.0
+        run: |
+          python scripts/package.py --portable dist/KBestboard-1.2.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/check_artifacts.py --portable dist/KBestboard-1.2.0-portable.zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: kbestboard-windows-x64

@@ -28,23 +28,25 @@ fn engine_accepts_other_geometries_without_granting_usb_access() {
         };
         layout.validate().unwrap();
         assert!(!layout.supports_confirmed_transport());
-        let scene = Scene {
-            name: "portable".into(),
-            layers: vec![Layer::new("wave")],
-            blackout: vec![],
-        };
-        let frame = effects::render(
-            &layout,
-            &scene,
-            1.,
-            1.,
-            &Default::default(),
-            &Default::default(),
-        );
-        assert_eq!(frame.colors.len(), count as usize);
-        let mut sink = PreviewSink { colors: vec![] };
-        sink.send(&layout, &frame.colors).unwrap();
-        assert_eq!(sink.colors, frame.colors);
+        for (engine, _) in effects::ENGINES {
+            let scene = Scene {
+                name: "portable".into(),
+                layers: vec![Layer::new(engine)],
+                blackout: vec![],
+            };
+            let frame = effects::render(
+                &layout,
+                &scene,
+                1.,
+                1.,
+                &Default::default(),
+                &Default::default(),
+            );
+            assert_eq!(frame.colors.len(), count as usize);
+            let mut sink = PreviewSink { colors: vec![] };
+            sink.send(&layout, &frame.colors).unwrap();
+            assert_eq!(sink.colors, frame.colors);
+        }
     }
 }
 #[test]

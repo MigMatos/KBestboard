@@ -15,8 +15,15 @@ $cargoArgs=@('build','--workspace','--locked')
 $cargoArgs+=@('--target-dir',$TargetDirectory)
 if($Release){$cargoArgs+='--release'}
 if($Offline){$cargoArgs+='--offline'}
-& cargo @cargoArgs
-if($LASTEXITCODE -ne 0){throw 'Rust build failed'}
+$previousEncodedFlags=$env:CARGO_ENCODED_RUSTFLAGS
+$rustFlags=@()
+if($previousEncodedFlags){$rustFlags+=$previousEncodedFlags.Split([char]31)}elseif($env:RUSTFLAGS){$rustFlags+=$env:RUSTFLAGS -split '\s+'}
+$rustFlags+="--remap-path-prefix=$root=."
+$cargoHome=if($env:CARGO_HOME){$env:CARGO_HOME}else{Join-Path $env:USERPROFILE '.cargo'}
+$rustFlags+="--remap-path-prefix=$cargoHome=cargo-registry"
+$env:CARGO_ENCODED_RUSTFLAGS=$rustFlags -join [char]31
+try { & cargo @cargoArgs; if($LASTEXITCODE -ne 0){throw 'Rust build failed'} }
+finally { $env:CARGO_ENCODED_RUSTFLAGS=$previousEncodedFlags }
 $dist=Join-Path $root $OutputDirectory
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 $framework='C:\Windows\Microsoft.NET\Framework64\v4.0.30319'

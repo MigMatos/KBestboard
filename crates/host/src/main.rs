@@ -143,13 +143,17 @@ fn run() -> anyhow::Result<()> {
         k500_core::storage::save(&config_path, &config)?;
     }
     let (scripts, script_errors) = load_scripts(&data.join("effects"));
+    let available_layouts = layouts::load(&data.join("layouts"));
+    let initial_key_count = layouts::selected(&config.settings, &available_layouts)
+        .keys
+        .len();
     let state = Arc::new(Mutex::new(Runtime {
-        layouts: layouts::load(&data.join("layouts")),
+        layouts: available_layouts,
         api: api::Registry::load(&data.join("permissions.json")),
         config,
         revision: 0,
         frame: LightingFrame {
-            colors: vec![[0; 3]; 95],
+            colors: vec![[0; 3]; initial_key_count],
             errors: script_errors,
         },
         active: 0,
@@ -688,7 +692,7 @@ fn dispatch(
                     json!({"id":v.id,"kind":v.kind,"keys":v.keys,"pid":v.peer.pid,"executable":v.peer.executable,
                         "heartbeat_ms":v.at.elapsed().as_millis() as u64,
                         "frame_ms":v.frame.as_ref().map(|_| v.frame_at.elapsed().as_millis() as u64),
-                        "frame_keys":if v.frame_mask.is_empty() { v.frame.as_ref().map_or(0, |_| 95) } else { v.frame_mask.iter().filter(|m| **m).count() },
+                        "frame_keys":if v.frame_mask.is_empty() { v.frame.as_ref().map_or(0, Vec::len) } else { v.frame_mask.iter().filter(|m| **m).count() },
                         "blend":v.blend,"opacity":v.opacity})
                 })
                 .collect();
