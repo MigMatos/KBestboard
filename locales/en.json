@@ -375,7 +375,7 @@
   "Idle · tiempo real": "Idle · real time",
   "Ignorar": "Ignore",
   "Iluminaci?n": "Lighting",
-  "Iluminación": "Lightning",
+  "Iluminación": "Lighting",
   "Importar configuración": "Import settings",
   "Importar configuración…": "Import configuration…",
   "Importar efecto .json": "Import .json effect",
@@ -756,5 +756,6 @@
   "한국어": "한국어",
   "Soltar apagados": "Clear blackout",
   "Liberar apagados": "Clear blackout",
-  "Nivel capturado": "Captured level"
+  "Nivel capturado": "Captured level",
+  "Configuration (*.json)|*.json": "Configuration (*.json)|*.json"
 }

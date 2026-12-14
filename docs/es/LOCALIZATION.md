@@ -7,3 +7,5 @@ El editor importado usa frases españolas como claves estables. `I18n.T` traduce
 Los catálogos iniciales incluyen borradores asistidos por traducción automática y requieren revisión comunitaria. Revisa signos, variables, términos técnicos, ajuste de líneas y consentimiento; no son certificación lingüística. No se traduce durante compilación/arranque. `python scripts/check_locales.py` valida cobertura y paridad de claves.
 
 La documentación tiene archivos correspondientes en `docs/en/` y `docs/es/`. Actualiza ambos juntos, con ejemplos y estado de compatibilidad. `AGENTS.md` conserva esa regla; `scripts/check_publication.py` comprueba pares antes de publicar.
+
+El nombre KBestboard y los ejecutables no cambian entre idiomas. El comprobador rechaza su traducción y las variables de formato alteradas. Iluminación, color de capa, fuente de captura y entrada/salida tienen correcciones de contexto en lugar de traducciones literales.

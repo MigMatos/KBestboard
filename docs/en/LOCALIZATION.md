@@ -6,4 +6,6 @@ The imported editor uses Spanish source phrases as stable lookup keys. `I18n.T` 
 
 Initial catalogs contain machine-assisted drafts and need community language review. Review punctuation, variables, technical terms, line wrapping and consent wording; do not assume a draft is linguistically certified. Translation does not run during build or application startup. `python scripts/check_locales.py` validates language coverage and key parity.
 
+Project names and executable names are invariant across locales. The checker rejects translations of KBestboard and changed format placeholders. Lighting, layer color, capture source and entry/exit terms receive context-specific overrides rather than literal translations.
+
 Documentation has matching `docs/en/` and `docs/es/` files. Update both in the same change, including examples and compatibility status. `AGENTS.md` stores that project instruction; `scripts/check_publication.py` checks the paired filenames before release.

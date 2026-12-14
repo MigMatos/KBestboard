@@ -756,5 +756,6 @@
   "한국어": "한국어",
   "Nivel capturado": "Nivel capturado",
   "Soltar apagados": "Mantener apagadas",
-  "Liberar apagados": "Mantener apagadas"
+  "Liberar apagados": "Mantener apagadas",
+  "Configuration (*.json)|*.json": "Configuración (*.json)|*.json"
 }

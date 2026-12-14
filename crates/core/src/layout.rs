@@ -102,8 +102,9 @@ pub fn builtin(id: &str) -> Option<KeyboardLayout> {
                 k.label = match k.label.as_str() {
                     "Intro" => "Enter",
                     "Espacio" => "Space",
-                    "Bloq Mayus" => "Caps Lock",
-                    "Mayus" => "Shift",
+                    "Bloq Mayus" | "Bloq Mayús" => "Caps Lock",
+                    "Mayus" | "Mayús" => "Shift",
+                    "Retroceso" => "Backspace",
                     "Supr" => "Del",
                     "Impr" => "PrtSc",
                     "Bloq Num" => "Num Lock",
@@ -113,6 +114,7 @@ pub fn builtin(id: &str) -> Option<KeyboardLayout> {
             }
         }
         "k500-b94-ru" => {
+            layout = builtin("k500-b94-en").expect("bundled English legends");
             let latin = "QWERTYUIOPASDFGHJKLZXCVBNM";
             let russian = "ЙЦУКЕНГШЩЗФЫВАПРОЛДЯЧСМИТЬ";
             for k in &mut layout.keys {

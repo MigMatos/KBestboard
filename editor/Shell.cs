@@ -41,7 +41,7 @@ namespace K500
             actions.Children.Add(saveButton);
             DockPanel.SetDock(actions, Dock.Right);
             header.Children.Add(actions);
-            var brand = Ui.Text("KBestboard", 20, "#F3F4F5");
+            var brand = Ui.UserText("KBestboard", 20, "#F3F4F5");
             brand.Margin = new Thickness(0, 4, 24, 0);
             var options = EditingChoices();
             var profiles = Ui.UserCombo(options.Select(o => o.Label));

@@ -9,6 +9,8 @@ for code,data in catalogs.items():
     for key,value in data.items():
         if sorted(re.findall(r'\{[^{}]*\}',key))!=sorted(re.findall(r'\{[^{}]*\}',value)):errors.append(f'{code}: changed format placeholders')
     if any(key not in data for key in ['Deshacer','Rehacer','Todas','Ninguna','Brillo','PREVISUALIZAR']):errors.append(f'{code}: missing basic controls')
+    for key in ['KBestboard','KBestboard.exe','KBestboard 1.2']:
+        if data.get(key)!=key:errors.append(f'{code}: translated project name or executable')
 if len(base)<500:errors.append('Incomplete catalog import')
 if errors:print('\n'.join(errors));sys.exit(1)
 print(f'Five offline catalogs validated: {len(base)} aligned keys.')

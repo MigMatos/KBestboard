@@ -313,7 +313,7 @@ namespace K500
         }
         void Export()
         {
-            var dialog = new SaveFileDialog { Filter = "Configuración K500 (*.json)|*.json", FileName = "K500-Studio-perfiles.json" };
+            var dialog = new SaveFileDialog { Filter = I18n.T("Configuration (*.json)|*.json"), FileName = "KBestboard-profiles.json" };
             if (dialog.ShowDialog(this) == true)
             {
                 try
