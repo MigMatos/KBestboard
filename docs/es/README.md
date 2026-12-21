@@ -31,10 +31,10 @@ cargo test --workspace --locked --release
 cargo clippy --workspace --locked --release -- -D warnings
 python scripts/check_publication.py
 python scripts/check_locales.py
-python scripts/package.py --portable dist/KBestboard-1.2.0
+python scripts/package.py --portable dist/KBestboard-1.2.1
 ```
 
-GitHub Actions compila y prueba en pull requests y `main`. Una etiqueta coincidente `v1.2.0` publica la primera versión tras superar las comprobaciones. Builds y datos personales quedan excluidos. El ZIP de fuentes utiliza la lista de archivos versionados de Git.
+GitHub Actions compila y prueba en pull requests y `main`. Una etiqueta coincidente `v1.2.1` publica la versión tras superar las comprobaciones. Builds y datos personales quedan excluidos. El ZIP de fuentes utiliza la lista de archivos versionados de Git.
 
 Consulta [efectos](EFFECTS.md), [API](API.md), [adaptadores](ADAPTERS.md), [idiomas](LOCALIZATION.md), [seguridad](SECURITY.md) y [desarrollo](DEVELOPMENT.md). Actualiza inglés y español juntos; regla persistente en [AGENTS.md](../../AGENTS.md).
 

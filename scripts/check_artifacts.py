@@ -25,5 +25,5 @@ with zipfile.ZipFile(archive) as z:
                         assert value.lower().encode(encoding) not in payload.lower(), 'Compiler path in ' + name
     config = json.loads(z.read(prefix + 'data/config.json'))
     assert not config['external_groups']
-    assert all(not config['settings'][k] for k in ['onboarding_completed', 'start_with_windows', 'auto_connect_lighting'])
+    assert all(not config['settings'][k] for k in ['onboarding_completed', 'start_with_windows', 'auto_connect_lighting', 'paused'])
 print('Archive integrity, first-run defaults and compiler path privacy passed.')

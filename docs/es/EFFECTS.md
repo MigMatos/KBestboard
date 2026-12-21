@@ -22,6 +22,8 @@ Máscaras usan IDs del layout. `activity:lit|unlit` evalúa lo inferior antes de
 
 ## Pantalla/audio
 
+`examples/capture-options.json` contiene un objeto portable de `settings` de perfil. Asígnalo a `settings` de un perfil (o envíalo con `api.put`) para habilitar relleno de bordes de contenido cuadrado, retención de esquinas de 250 ms y transitorios rápidos. Ajusta la fuente y las frecuencias de captura a la aplicación. Nunca habilita un adaptador físico; los perfiles anteriores conservan su comportamiento de captura. Los rangos y la consulta de capacidades se documentan en [API](API.md).
+
 Audio admite orientación, ganancia, entrada mínima/máxima y piso. Pantalla admite `vivid`, alternativas para contenido oscuro (`dark_ratio`, `dark_color`, `dark_engine`, espera/fundido/ganancia) y RGB automático con sus tiempos. Fuente/suavizado pertenecen al perfil. Pixel art usa fotogramas de 17×6 píxeles RGB opcionales; reloj usa hora local. Ambos están acotados pero conservan ese diseño matricial en otras formas.
 
 Para un motor nativo, mantén cálculo determinista/acotado, registra ID en `effects::ENGINES`, añade pruebas útiles y actualiza ambos manuales. Para otro teclado, crea adaptador/layout en lugar de fijar transporte dentro del efecto.

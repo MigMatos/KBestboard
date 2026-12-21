@@ -1,10 +1,19 @@
-# KBestboard 1.2.0 — primera versión pública
+# KBestboard 1.2.1 — recuperación de iluminación y arranque portable
 
-- Nombre KBestboard, icono de tecla y vista esquemática propios; sin recursos de la aplicación del fabricante.
-- Catálogos sin red en inglés, español, coreano, chino simplificado y ruso; leyendas independientes y pregunta inicial de arranque.
-- Macros ocultas; cabeceras de grupos con selector de subperfiles al lado.
-- Frontera portable de efectos/adaptadores, fixtures de 61–128 teclas, lista física estricta y proyección de emisores fijos para adaptadores futuros.
-- Límites de seguridad/recursos y revisión de publicación; manuales inglés/español, MIT y créditos humano/Codex/Claude.
-- ZIP portable y fuentes Windows x64 compilados/publicados por GitHub Actions tras pruebas sólo de software.
+- Muestra la pausa global en el estado en vivo del editor, independientemente de la conexión USB.
+- Identifica el editor del motor activo cuando otra carpeta portable recibe un error de API; permite abrirlo sin cambiar permisos.
+- Recupera desconexiones USB transitorias, incluido `0x800701B1`, con reintentos limitados, revalidación del descriptor y frames nuevos. La desconexión manual, un cambio de identidad u otro controlador detienen la recuperación.
+- Mantiene una operación USB en curso, limita la cancelación, impide emisores simultáneos y adapta el ritmo USB independientemente de la captura y el renderizado.
+- Aísla la captura nativa de audio/vídeo en un proceso hijo supervisado con respaldo y recuperación limitada. Añade un límite físico global opcional que incluye los subperfiles externos.
+- Añade `--diagnose-devices --no-lighting` para identificar descriptores mediante sólo lectura y opciones portables de relleno de bordes/transitorios rápidos. Las configuraciones existentes mantienen las nuevas opciones de captura desactivadas.
+- Amplía los fixtures para fallos de dispositivos, identidad de procesos, carpetas distintas, distribuciones variables y cierres/bloqueos de captura. Conserva cinco catálogos sin conexión y manuales emparejados alineados.
 
-La salida física sigue limitada a la revisión USB RGB comprobada del K500-B94. La investigación Mixed Light/K500F/Pro se documenta aparte; nombres parecidos no los habilitan. Las traducciones son borradores asistidos abiertos a revisión. Se conservan IDs del canal local para clientes anteriores.
+## Compatibilidad y actualización
+
+El núcleo de efectos admite distribuciones validadas y hosts `FrameSink` independientes. Los fixtures cubren 61, 87, 94, 104, 108 y 128 teclas. La detección USB no depende de una instancia personal del dispositivo, número de serie, cuenta ni ruta de instalación.
+
+La salida física sigue limitada al adaptador compilado K500-B94 RGB cableado: VID `258A`, PID `0049`, revisión `0103`, interfaz/uso del fabricante e informe de función de 382 bytes. Mixed Light, F/Pro y transportes inalámbricos siguen en investigación. Otros dispositivos físicos necesitan adaptadores propios verificados; una geometría de vista previa no establece compatibilidad USB.
+
+Respalda `data/`, sal del motor anterior desde la bandeja y extrae el portable nuevo a una carpeta con permisos de escritura. Conserva tu propio `data/`; nunca lo sobrescribas con la configuración inicial limpia del archivo. Abre el editor junto al motor. Si los efectos están pausados, desmarca **Pausar iluminación y captura** en Ajustes y guarda. Se conservan las decisiones intencionales de pausa y permisos.
+
+Los ZIP portable/fuentes para Windows y sus sumas SHA-256 se publican mediante la ejecución de GitHub Actions de la etiqueta de versión validada, tras las comprobaciones de software. Los fixtures nunca escriben iluminación ni inyectan entrada. Consulta [validación](VALIDATION.md) y las [notas en inglés](../en/RELEASE.md).

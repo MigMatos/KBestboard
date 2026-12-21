@@ -68,6 +68,7 @@ namespace K500
                 {
                     hello = await Bridge.Call(J.Obj("op", "hello"));
                 }
+                catch (HostLocationException) { throw; }
                 catch { }
                 if (hello == null)
                 {
@@ -82,6 +83,7 @@ namespace K500
                         {
                             hello = await Bridge.Call(J.Obj("op", "hello"));
                         }
+                        catch (HostLocationException) { throw; }
                         catch { if (i == 19) throw; }
                     }
                 }
@@ -108,7 +110,28 @@ namespace K500
                     await SmokeTest();
                 }
             }
-            catch (Exception e) { var p = new StackPanel { Margin = new Thickness(40) }; p.Children.Add(Ui.Text("No se pudo abrir el estudio", 26)); p.Children.Add(Ui.Text(e.Message)); p.Children.Add(Ui.Button("Reintentar", async () => await Initialize())); Content = p; }
+            catch (Exception e)
+            {
+                var p = new StackPanel { Margin = new Thickness(40) };
+                p.Children.Add(Ui.Text("No se pudo abrir el estudio", 26));
+                p.Children.Add(Ui.Text(e.Message));
+                var location = e as HostLocationException;
+                if (location != null)
+                {
+                    p.Children.Add(Ui.UserText(location.EditorPath));
+                    p.Children.Add(Ui.Button("Abrir editor del motor activo", () =>
+                    {
+                        try
+                        {
+                            Program.PendingEditor = location.EditorPath;
+                            Close();
+                        }
+                        catch (Exception openError) { MessageBox.Show(this, openError.Message, "KBestboard"); }
+                    }));
+                }
+                p.Children.Add(Ui.Button("Reintentar", async () => await Initialize()));
+                Content = p;
+            }
         }
         void AddScriptCatalog()
         {
@@ -284,9 +307,16 @@ namespace K500
                 }
                 UpdateDraftNotice();
                 var lighting = J.D(s["lighting"]);
-                connected = J.B(lighting["connected"]);
+                connected = J.B(lighting["connected"]) || (lighting.ContainsKey("phase") && (J.S(lighting["phase"]) == "recovering" || J.S(lighting["phase"]) == "blocked"));
                 connectButton.Content = I18n.T(connected ? "Desconectar RGB" : "Conectar RGB");
                 activeStatus.Text = J.S(s["rule"]) + " · " + (connected ? "RGB" : "Preview");
+                if (s.ContainsKey("paused") && J.B(s["paused"]))
+                    activeStatus.Text += " · " + I18n.T("Iluminación en pausa · Revisa Ajustes");
+                if (lighting.ContainsKey("phase")) {
+                    string phase = J.S(lighting["phase"]);
+                    if (phase == "recovering" || phase == "blocked" || phase == "faulted")
+                        activeStatus.Text += " · " + I18n.T(phase == "recovering" ? "Recuperando RGB" : phase == "blocked" ? "USB bloqueado; reconexión detenida" : "Error RGB; vuelve a conectar");
+                }
                 if (audioMeter != null)
                     audioMeter.Text = I18n.T("Nivel capturado") + ": " + (J.N(s["audio_level"]) * 100).ToString("0.0") + " %";
                 await SynchronizeRemote((long)J.N(s["revision"]));

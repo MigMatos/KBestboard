@@ -1,10 +1,63 @@
 use serde_json::{Value, json};
+use std::sync::{
+    OnceLock,
+    mpsc::{self, SyncSender},
+};
 use std::{
     collections::{BTreeMap, VecDeque},
     io::Write,
     path::PathBuf,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
+static WRITER: OnceLock<SyncSender<(PathBuf, String)>> = OnceLock::new();
+static DIRECTORY: OnceLock<PathBuf> = OnceLock::new();
+pub fn system_event(line: &str) {
+    if let Some(dir) = DIRECTORY.get() {
+        event(dir, line);
+    }
+}
+
+pub fn event(dir: &std::path::Path, line: &str) {
+    let writer = WRITER.get_or_init(|| {
+        let (tx, rx) = mpsc::sync_channel::<(PathBuf, String)>(256);
+        std::thread::Builder::new()
+            .name("diagnostic-log".into())
+            .spawn(move || {
+                while let Ok((dir, line)) = rx.recv() {
+                    let _ = std::fs::create_dir_all(&dir);
+                    let path = dir.join("host.log");
+                    if std::fs::metadata(&path).is_ok_and(|m| m.len() > 1024 * 1024) {
+                        let old = dir.join("host.old.log");
+                        let _ = std::fs::remove_file(&old);
+                        let _ = std::fs::rename(&path, old);
+                    }
+                    if let Ok(mut f) = std::fs::OpenOptions::new()
+                        .create(true)
+                        .append(true)
+                        .open(path)
+                    {
+                        let _ = writeln!(f, "{} {line}", unix_ms());
+                    }
+                }
+            })
+            .expect("diagnostic writer");
+        tx
+    });
+    let _ = writer.try_send((dir.to_path_buf(), bounded(line, 16384)));
+}
+pub fn install_panic_log(dir: PathBuf) {
+    let _ = DIRECTORY.set(dir.clone());
+    std::panic::set_hook(Box::new(move |info| {
+        event(
+            &dir,
+            &format!(
+                "panic thread={:?}: {info}; {}",
+                std::thread::current().name(),
+                std::backtrace::Backtrace::force_capture()
+            ),
+        );
+    }));
+}
 
 const RING: usize = 240;
 const QUIET: [&str; 2] = ["api.frame", "api.heartbeat"];
@@ -102,18 +155,7 @@ impl DevLog {
         &self.counters
     }
     pub fn write_line(&self, line: &str) {
-        let path = self.path();
-        let _ = std::fs::create_dir_all(&self.dir);
-        if std::fs::metadata(&path).is_ok_and(|m| m.len() > 1024 * 1024) {
-            let _ = std::fs::rename(&path, self.dir.join("host.old.log"));
-        }
-        if let Ok(mut f) = std::fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(path)
-        {
-            let _ = writeln!(f, "{} {line}", unix_ms());
-        }
+        event(&self.dir, line);
     }
 }
 

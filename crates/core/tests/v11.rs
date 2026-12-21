@@ -228,3 +228,52 @@ fn ambient_keyboard_level_layer_validates_and_renders() {
             > 60
     );
 }
+#[test]
+fn global_output_limit_survives_external_profile_overrides() {
+    let mut config = k500_core::model::Config::default();
+    config.settings.device_fps_limit = Some(15);
+    let profile = k500_core::automation::ProfileSettings {
+        enabled: true,
+        device_fps: Some(30),
+        ..Default::default()
+    };
+    assert_eq!(profile.apply(&config.settings).device_fps_limit, Some(15));
+    config.validate().unwrap();
+    config.settings.device_fps_limit = Some(0);
+    assert!(config.validate().is_err());
+    config.settings.device_fps_limit = Some(21);
+    assert!(config.validate().is_err());
+    let mut old = serde_json::to_value(k500_core::model::Config::default()).unwrap();
+    old["settings"]
+        .as_object_mut()
+        .unwrap()
+        .remove("device_fps_limit");
+    let migrated: k500_core::model::Config = serde_json::from_value(old).unwrap();
+    assert_eq!(migrated.settings.device_fps_limit, None);
+}
+
+#[test]
+fn spatial_capture_options_are_opt_in_and_bounded() {
+    let mut config = k500_core::model::Config::default();
+    let mut old = serde_json::to_value(&config).unwrap();
+    let capture = old["settings"]["capture"].as_object_mut().unwrap();
+    for key in [
+        "spatial_content_aspect",
+        "spatial_edge_hold_ms",
+        "fast_transients",
+    ] {
+        capture.remove(key);
+    }
+    let migrated: k500_core::model::Config = serde_json::from_value(old).unwrap();
+    assert_eq!(migrated.settings.capture.spatial_content_aspect, None);
+    assert!(!migrated.settings.capture.fast_transients);
+    config.settings.capture.spatial_content_aspect = Some(1.);
+    config.settings.capture.spatial_edge_hold_ms = 250;
+    config.settings.capture.fast_transients = true;
+    config.validate().unwrap();
+    config.settings.capture.spatial_content_aspect = Some(f32::NAN);
+    assert!(config.validate().is_err());
+    config.settings.capture.spatial_content_aspect = Some(1.);
+    config.settings.capture.spatial_edge_hold_ms = 2001;
+    assert!(config.validate().is_err());
+}

@@ -182,7 +182,10 @@ impl Audio {
             }
             init?;
             anyhow::ensure!(
-                format.channels > 0 && format.channels <= 32 && [16, 24, 32].contains(&format.bits),
+                format.channels > 0
+                    && format.channels <= 32
+                    && [16, 24, 32].contains(&format.bits)
+                    && format.stride >= format.channels * (format.bits as usize / 8),
                 "Formato de audio no compatible"
             );
             anyhow::ensure!(

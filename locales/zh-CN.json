@@ -757,5 +757,18 @@
   "Nivel capturado": "捕获电平",
   "Soltar apagados": "远离",
   "Liberar apagados": "远离",
-  "Configuration (*.json)|*.json": "配置 (*.json)|*.json"
+  "Configuration (*.json)|*.json": "配置 (*.json)|*.json",
+  "Límite RGB global (incluye subperfiles externos)": "全局 RGB 上限（包括外部子配置）",
+  "Sin límite adicional": "无额外限制",
+  "Reintentar captura": "重试捕获",
+  "Recuperando captura": "正在恢复捕获",
+  "Proceso de captura": "捕获进程",
+  "Recuperando RGB": "正在恢复 RGB",
+  "USB bloqueado; reconexión detenida": "USB 已阻塞；已停止重连",
+  "Error RGB; vuelve a conectar": "RGB 错误；请重新连接",
+  "RGB conectado": "RGB 已连接",
+  "RGB desconectado": "RGB 已断开",
+  "Hay un motor de KBestboard activo en otra carpeta. Abre su editor o sal del motor desde la bandeja antes de cambiar de copia.": "另一个文件夹中的 KBestboard 引擎正在运行。请打开其编辑器，或先从托盘退出引擎再切换副本。",
+  "Abrir editor del motor activo": "打开当前引擎的编辑器",
+  "Iluminación en pausa · Revisa Ajustes": "灯光已暂停 · 请检查设置"
 }

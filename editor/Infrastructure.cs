@@ -74,12 +74,47 @@ namespace K500
             return d;
         }
     }
+    sealed class HostLocationException : InvalidOperationException
+    {
+        public readonly string EditorPath;
+        public HostLocationException(string editorPath)
+            : base(I18n.T("Hay un motor de KBestboard activo en otra carpeta. Abre su editor o sal del motor desde la bandeja antes de cambiar de copia."))
+        {
+            EditorPath = editorPath;
+        }
+    }
     static class Bridge
     {
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool GetNamedPipeServerProcessId(Microsoft.Win32.SafeHandles.SafePipeHandle pipe, out uint pid);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+        static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+        static extern bool QueryFullProcessImageName(IntPtr process, uint flags, StringBuilder name, ref uint size);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        static extern bool CloseHandle(IntPtr handle);
+        static string ServerEditor(NamedPipeClientStream pipe)
+        {
+            uint pid;
+            if (!GetNamedPipeServerProcessId(pipe.SafePipeHandle, out pid)) return null;
+            var process = OpenProcess(0x1000, false, pid); // PROCESS_QUERY_LIMITED_INFORMATION
+            if (process == IntPtr.Zero) return null;
+            try
+            {
+                var path = new StringBuilder(32768); uint size = (uint)path.Capacity;
+                if (!QueryFullProcessImageName(process, 0, path, ref size)) return null;
+                if (!String.Equals(Path.GetFileName(path.ToString()), "kbestboard-host.exe", StringComparison.OrdinalIgnoreCase)) return null;
+                var editor = Path.Combine(Path.GetDirectoryName(path.ToString()), "KBestboard.exe");
+                return File.Exists(editor) ? editor : null;
+            }
+            finally { CloseHandle(process); }
+        }
         public static string PipeName = "K500Studio-" + WindowsIdentity.GetCurrent().User.Value;
         public static async Task<object> Call(object message)
         {
             var payload = Encoding.UTF8.GetBytes(J.Json(message));
+            var request = message as Dictionary<string, object>;
+            bool hello = request != null && request.ContainsKey("op") && J.S(request["op"]) == "hello";
             return await Task.Run(delegate
             {
                 using (var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous))
@@ -104,10 +139,19 @@ namespace K500
                         if (!readTask.Wait(5000))
                             throw new IOException("El motor no respondió a tiempo");
                         var response = J.D(J.Parse(Encoding.UTF8.GetString(readTask.Result)));
+                        string activeEditor = !J.B(response["ok"]) && hello ? ServerEditor(pipe) : null;
                         writer.Write((byte)1);
                         writer.Flush();
                         if (!J.B(response["ok"]))
+                        {
+                            if (hello)
+                            {
+                                string editor = activeEditor;
+                                if (editor != null && !String.Equals(Path.GetFullPath(editor), Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "KBestboard.exe")), StringComparison.OrdinalIgnoreCase))
+                                    throw new HostLocationException(editor);
+                            }
                             throw new InvalidOperationException(J.S(response["error"]));
+                        }
                         return response["result"];
                     }
                 }

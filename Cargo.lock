@@ -16,7 +16,7 @@ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 
 [[package]]
 name = "k500-claude"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "anyhow",
  "serde",
@@ -26,7 +26,7 @@ dependencies = [
 
 [[package]]
 name = "k500-core"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "anyhow",
  "serde",
@@ -35,7 +35,7 @@ dependencies = [
 
 [[package]]
 name = "k500-host"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "anyhow",
  "k500-core",

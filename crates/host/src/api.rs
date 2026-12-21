@@ -366,7 +366,7 @@ pub fn dispatch(
     }
     if op == "api.capabilities" {
         return Ok(
-            json!({"api_version":"1.1","engines":k500_core::effects::ENGINES.as_slice(),"scripts":s.scripts.keys().collect::<Vec<_>>(),"blends":k500_core::effects::BLENDS,"layout":crate::layouts::selected(&s.config.settings,&s.layouts),"reserved_keys":session.keys,"max_profiles":64,"max_layers":32,"frame_ttl_ms":5000}),
+            json!({"api_version":"1.1","capture_features":["spatial_fill","fast_transients"],"engines":k500_core::effects::ENGINES.as_slice(),"scripts":s.scripts.keys().collect::<Vec<_>>(),"blends":k500_core::effects::BLENDS,"layout":crate::layouts::selected(&s.config.settings,&s.layouts),"reserved_keys":session.keys,"max_profiles":64,"max_layers":32,"frame_ttl_ms":5000}),
         );
     }
     if op == "api.frame" {

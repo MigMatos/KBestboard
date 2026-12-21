@@ -22,6 +22,8 @@ Masks reference layout key IDs. `activity:lit|unlit` evaluates layers below befo
 
 ## Screen/audio fields
 
+`examples/capture-options.json` is a portable profile `settings` object. Assign it to a profile's `settings` (or pass it with `api.put`) to enable square-content edge filling, 250 ms corner retention and fast transients. Adjust its capture source and rates for the application. It never enables a physical adapter; older profiles retain their original capture behavior. Field ranges and capability discovery are documented in [API](API.md).
+
 Audio supports orientation, gain, input minimum/maximum and floor. Screen effects support `vivid`, dark-content fallback fields (`dark_ratio`, `dark_color`, `dark_engine`, hold/fade/gain) and automatic RGB fallback with its timing fields. Capture source/smoothing belongs to the profile. Pixel art stores 17×6 optional RGB pixels per frame; clock uses local time. Those matrix effects are bounded but retain their 17×6 design on other shapes.
 
 For a new native engine, keep sampling deterministic and bounded, register its ID in `effects::ENGINES`, add meaningful software tests and update both manuals. For a new keyboard, write an adapter or layout instead of hardcoding transport details into the effect.

@@ -757,5 +757,18 @@
   "Nivel capturado": "Nivel capturado",
   "Soltar apagados": "Mantener apagadas",
   "Liberar apagados": "Mantener apagadas",
-  "Configuration (*.json)|*.json": "Configuración (*.json)|*.json"
+  "Configuration (*.json)|*.json": "Configuración (*.json)|*.json",
+  "Límite RGB global (incluye subperfiles externos)": "Límite RGB global (incluye subperfiles externos)",
+  "Sin límite adicional": "Sin límite adicional",
+  "Reintentar captura": "Reintentar captura",
+  "Recuperando captura": "Recuperando captura",
+  "Proceso de captura": "Proceso de captura",
+  "Recuperando RGB": "Recuperando RGB",
+  "USB bloqueado; reconexión detenida": "USB bloqueado; reconexión detenida",
+  "Error RGB; vuelve a conectar": "Error RGB; vuelve a conectar",
+  "RGB conectado": "RGB conectado",
+  "RGB desconectado": "RGB desconectado",
+  "Hay un motor de KBestboard activo en otra carpeta. Abre su editor o sal del motor desde la bandeja antes de cambiar de copia.": "Hay un motor de KBestboard activo en otra carpeta. Abre su editor o sal del motor desde la bandeja antes de cambiar de copia.",
+  "Abrir editor del motor activo": "Abrir editor del motor activo",
+  "Iluminación en pausa · Revisa Ajustes": "Iluminación en pausa · Revisa Ajustes"
 }

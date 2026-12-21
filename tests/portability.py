@@ -43,6 +43,8 @@ try:
     config = hello['config']
     assert config['settings']['onboarding_completed'] is False
     assert config['settings']['start_with_windows'] is False
+    assert config['settings']['auto_connect_lighting'] is False
+    assert config['settings']['paused'] is False
     config['settings']['keyboard_layout'] = layout['id']
     revision = call('save', config=config, revision=hello['revision'])['revision']
     time.sleep(.3)

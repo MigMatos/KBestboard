@@ -3,7 +3,7 @@ import argparse,copy,json,os,subprocess,sys,time
 from pathlib import Path
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'examples'))
 from k500_api import request,profile,layer
-parser=argparse.ArgumentParser();parser.add_argument('--host',default='dist/KBestboard-1.2.0/kbestboard-host.exe');args=parser.parse_args();exe=(root/args.host).resolve()
+parser=argparse.ArgumentParser();parser.add_argument('--host',default='dist/KBestboard-1.2.1/kbestboard-host.exe');args=parser.parse_args();exe=(root/args.host).resolve()
 out=root/'test-output/api-1.1.0';out.mkdir(parents=True,exist_ok=True)
 pipe='K500-api-fixture-'+str(os.getpid());checks=[]
 def call(op,**kw):return request(pipe,dict(op=op,**kw))

@@ -5,7 +5,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'examples'))
 from k500_api import request,layer,profile
 out=root/'test-output/capture-1.1.0';out.mkdir(parents=True,exist_ok=True)
-pipe='K500-capture-test-'+str(os.getpid());parser=argparse.ArgumentParser();parser.add_argument('--host',default='dist/KBestboard-1.2.0/kbestboard-host.exe');args=parser.parse_args();exe=(root/args.host).resolve();fixture=out/'CaptureFixture.exe'
+pipe='K500-capture-test-'+str(os.getpid());parser=argparse.ArgumentParser();parser.add_argument('--host',default='dist/KBestboard-1.2.1/kbestboard-host.exe');args=parser.parse_args();exe=(root/args.host).resolve();fixture=out/'CaptureFixture.exe'
 u=c.WinDLL('user32');u.FindWindowW.argtypes=[w.LPCWSTR,w.LPCWSTR];u.FindWindowW.restype=w.HWND;u.ShowWindow.argtypes=[w.HWND,c.c_int]
 log=(out/'host.log').open('w',encoding='utf8')
 host=subprocess.Popen([str(exe),'--headless','--no-lighting','--test-signals','--pipe',pipe,'--data',str(out/('data-'+str(os.getpid())))],stdout=log,stderr=log,creationflags=subprocess.CREATE_NO_WINDOW)

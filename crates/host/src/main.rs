@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod api;
 mod audio;
+mod capture;
 mod devlog;
 mod engine;
 mod input;
@@ -11,6 +12,7 @@ mod locale;
 mod music;
 mod platform;
 mod power;
+mod reliability;
 mod tray;
 mod video;
 use k500_core::{
@@ -54,6 +56,7 @@ struct Runtime {
     preview_animation: Option<engine::PreviewAnimation>,
     live_preview: Option<live::Lease>,
     lighting: Option<Arc<music::Stream>>,
+    lighting_epoch: u64,
     preview_fps: u32,
     capture_rates: engine::CaptureRates,
     transition_status: Option<k500_core::transitions::TransitionStatus>,
@@ -74,6 +77,13 @@ fn main() {
 }
 fn run() -> anyhow::Result<()> {
     let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|a| a == "--capture-worker") {
+        anyhow::ensure!(
+            args.iter().any(|a| a == "--no-lighting"),
+            "Capture worker requires --no-lighting"
+        );
+        return capture::worker();
+    }
     let option = |name: &str| {
         args.iter()
             .position(|a| a == name)
@@ -82,6 +92,19 @@ fn run() -> anyhow::Result<()> {
     };
     if args.iter().any(|a| a == "--version") {
         println!("KBestboard {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
+    if args.iter().any(|a| a == "--diagnose-devices") {
+        anyhow::ensure!(
+            args.iter().any(|a| a == "--no-lighting"),
+            "Device diagnostics require --no-lighting"
+        );
+        let report = serde_json::to_string_pretty(&music::diagnose()?)?;
+        if let Some(path) = option("--out") {
+            std::fs::write(path, report)?;
+        } else {
+            println!("{report}");
+        }
         return Ok(());
     }
     let base = std::env::current_exe()?.parent().unwrap().to_path_buf();
@@ -138,6 +161,15 @@ fn run() -> anyhow::Result<()> {
     std::fs::create_dir_all(&data)?;
     std::fs::create_dir_all(data.join("effects"))?;
     let config_path = data.join("config.json");
+    devlog::install_panic_log(data.join("logs"));
+    let capture_fault = option("--capture-test-fault");
+    anyhow::ensure!(
+        capture_fault.is_none()
+            || (args.iter().any(|a| a == "--no-lighting")
+                && args.iter().any(|a| a == "--test-signals")),
+        "Capture fault injection requires isolated software test mode"
+    );
+    capture::init(data.join("logs"), capture_fault);
     let (config, warning) = k500_core::storage::load(&config_path)?;
     if !config_path.exists() {
         k500_core::storage::save(&config_path, &config)?;
@@ -179,6 +211,7 @@ fn run() -> anyhow::Result<()> {
         preview_animation: None,
         live_preview: None,
         lighting: None,
+        lighting_epoch: 0,
         preview_fps: 60,
         capture_rates: Default::default(),
         transition_status: None,
@@ -207,7 +240,24 @@ fn run() -> anyhow::Result<()> {
     platform::start_foreground_listener();
     power::start_listener();
     let worker_state = state.clone();
-    let worker = std::thread::spawn(move || engine::run(worker_state));
+    state.lock().unwrap().dev.write_line("host started");
+    let worker = std::thread::Builder::new()
+        .name("effects".into())
+        .spawn(move || {
+            if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                engine::run(worker_state.clone())
+            }))
+            .is_err()
+            {
+                let mut s = worker_state.lock().unwrap_or_else(|e| e.into_inner());
+                if let Some(l) = s.lighting.take() {
+                    l.stop();
+                }
+                s.warning = Some("Effect worker failed; restart the engine".into());
+                worker_state.clear_poison();
+                s.dev.write_line("effect worker failed; lighting stopped");
+            }
+        })?;
     let shared = state.clone();
     let path = config_path.clone();
     let effects_path = data.join("effects");
@@ -284,7 +334,7 @@ fn run() -> anyhow::Result<()> {
             writeln!(
                 file,
                 "{}",
-                json!({"elapsed":s.started.elapsed().as_secs(),"metrics":s.metrics,"audio":s.audio_status,"video":s.video_status,"errors":s.frame.errors,"lighting":s.lighting.as_ref().map(|l|l.status()),"capture_rates":s.capture_rates,"active_profile":s.active_profile_id,"transition":s.transition_status})
+                json!({"elapsed":s.started.elapsed().as_secs(),"metrics":s.metrics,"audio":s.audio_status,"video":s.video_status,"errors":s.frame.errors,"lighting":s.lighting.as_ref().map(|l|l.status()),"capture_rates":s.capture_rates,"capture_worker":capture::status(),"active_profile":s.active_profile_id,"transition":s.transition_status})
             )?;
         }
         return Ok(());
@@ -532,7 +582,7 @@ fn dispatch(
             s.last_client = Instant::now();
             let lighting = s.lighting.as_ref().map(|l| l.status()).unwrap_or_default();
             Ok(
-                json!({"input_observer":input::ready(),"live_preview":live::Lease::status(s.live_preview.as_ref()),"frame":s.frame,"active_profile":s.active_profile_id,"rule":s.rule,"foreground":s.fg,"metrics":s.metrics,"original_running":s.original,"audio":s.audio_status,"video":s.video_status,"display":power::status(),"audio_level":s.audio_level,"capture_rates":s.capture_rates,"transition":s.transition_status,"warning":s.warning,"revision":s.revision,"mode":if lighting.connected{"physical"}else{"simulated"},"lighting":lighting,"uptime":s.started.elapsed().as_secs()}),
+                json!({"paused":s.config.settings.paused,"input_observer":input::ready(),"live_preview":live::Lease::status(s.live_preview.as_ref()),"frame":s.frame,"active_profile":s.active_profile_id,"rule":s.rule,"foreground":s.fg,"metrics":s.metrics,"original_running":s.original,"audio":s.audio_status,"video":s.video_status,"display":power::status(),"audio_level":s.audio_level,"capture_rates":s.capture_rates,"capture_worker":capture::status(),"transition":s.transition_status,"warning":s.warning,"revision":s.revision,"mode":if lighting.connected{"physical"}else{"simulated"},"lighting":lighting,"uptime":s.started.elapsed().as_secs()}),
             )
         }
         "end_live_preview" => {
@@ -642,16 +692,29 @@ fn dispatch(
                 req["prepared_music_mode"].as_bool() == Some(true),
                 "Prepara el modo música desde el original y sal de él antes de conectar"
             );
+            let epoch = {
+                let mut s = state.lock().unwrap();
+                anyhow::ensure!(
+                    !s.lighting.as_ref().is_some_and(|l| matches!(
+                        l.status().phase.as_str(),
+                        "streaming" | "recovering" | "blocked"
+                    )),
+                    "El teclado ya está conectado o recuperándose"
+                );
+                anyhow::ensure!(
+                    layouts::can_send(&s.config.settings, &s.layouts),
+                    "This layout has no confirmed physical transport"
+                );
+                s.lighting_epoch += 1;
+                s.lighting_epoch
+            };
+            let output = music::Stream::open()?;
             let mut s = state.lock().unwrap();
             anyhow::ensure!(
-                !s.lighting.as_ref().is_some_and(|l| l.status().connected),
-                "El teclado ya está conectado"
+                s.lighting_epoch == epoch && layouts::can_send(&s.config.settings, &s.layouts),
+                "Connection cancelled or layout changed"
             );
-            anyhow::ensure!(
-                layouts::can_send(&s.config.settings, &s.layouts),
-                "This layout has no confirmed physical transport"
-            );
-            s.lighting = Some(music::Stream::open()?);
+            s.lighting = Some(output);
             Ok(json!(s.lighting.as_ref().unwrap().status()))
         }
         "refresh_autostart" => {
@@ -661,6 +724,7 @@ fn dispatch(
         }
         "disconnect_lighting" => {
             let mut s = state.lock().unwrap();
+            s.lighting_epoch += 1;
             if let Some(l) = s.lighting.take() {
                 l.stop();
             }
@@ -681,6 +745,10 @@ fn dispatch(
             s.scripts.insert(m.id.clone(), m);
             s.revision += 1;
             Ok(json!({"revision":s.revision}))
+        }
+        "retry_capture" => {
+            capture::retry();
+            Ok(json!({"retrying":true}))
         }
         "dev.status" => {
             let s = state.lock().unwrap();
@@ -703,7 +771,7 @@ fn dispatch(
                 .map(|g| json!({"id":g.id,"name":g.name,"kind":g.kind,"active_profile":g.active_profile,"reserved_keys":g.reserved_keys,"profiles":g.profiles.iter().map(|p| &p.id).collect::<Vec<_>>(),"revision":g.revision}))
                 .collect();
             Ok(
-                json!({"version":env!("CARGO_PKG_VERSION"),"sessions":sessions,"groups":groups,"pending":s.api.pending,"log":s.dev.entries(),"counters":s.dev.counters(),"frame":s.frame,"rule":s.rule,"active_profile":s.active_profile_id,"metrics":s.metrics,"capture_rates":s.capture_rates,"audio":s.audio_status,"video":s.video_status,"audio_level":s.audio_level,"lighting":s.lighting.as_ref().map(|l| l.status()),"warning":s.warning,"log_path":s.dev.path(),"layout":req["layout"].as_bool().unwrap_or(false).then(k500_core::layout::reference),"usb_packet":s.lighting.as_ref().map(|l| l.status().last_packet).filter(|p| !p.is_empty())}),
+                json!({"version":env!("CARGO_PKG_VERSION"),"sessions":sessions,"groups":groups,"pending":s.api.pending,"log":s.dev.entries(),"counters":s.dev.counters(),"frame":s.frame,"rule":s.rule,"active_profile":s.active_profile_id,"metrics":s.metrics,"capture_rates":s.capture_rates,"capture_worker":capture::status(),"audio":s.audio_status,"video":s.video_status,"audio_level":s.audio_level,"lighting":s.lighting.as_ref().map(|l| l.status()),"warning":s.warning,"log_path":s.dev.path(),"layout":req["layout"].as_bool().unwrap_or(false).then(k500_core::layout::reference),"usb_packet":s.lighting.as_ref().map(|l| l.status().last_packet).filter(|p| !p.is_empty())}),
             )
         }
         "sources" => {

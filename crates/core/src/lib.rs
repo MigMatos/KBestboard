@@ -9,6 +9,7 @@ pub mod model;
 pub mod music;
 pub mod profiles;
 pub mod screen;
+pub mod screen_spatial;
 pub mod script;
 pub mod storage;
 pub mod transitions;

@@ -28,4 +28,24 @@ UI language is independent of key legends. Settings supports English, Spanish, K
 
 ## Troubleshooting
 
+If opening another portable copy reports an API access error, a host from a different folder may still be running. The editor now identifies that folder and offers **Open active host's editor** without requesting API consent. To change copies, exit the existing host from its tray first, then open the desired `KBestboard.exe`. Keep the editor and host together; do not delete permissions or grant an editor plugin access to work around this error.
+
+The live editor status shows **Lighting paused · Check Settings** while the saved global pause is active. Check **Pause lighting and capture** in Settings: when selected, effects remain stopped even with USB connected. Clear it and save to resume.
+
+To identify the connected keyboard without sending lighting reports, run this from the portable folder:
+
+```powershell
+.\kbestboard-host.exe --diagnose-devices --no-lighting --out device-diagnostics.json
+```
+
+This reads HID descriptors and exits before starting the engine, input observer or capture. `confirmed_count: 1` means exactly one confirmed RGB interface was found; `revision_hex: "0103"` identifies the supported revision. A zero count or descriptor error does not confirm another model. A mouse of the same brand is not selected as the keyboard: VID/PID, revision, interface, usage and report lengths must all match. This check cannot determine whether streaming/music mode is prepared. If the USB device disappears with `0x800701B1` (`ERROR_NO_SUCH_DEVICE`), bounded recovery now reopens only the original, descriptor-validated interface; after retries are exhausted, reconnect manually.
+
+For steady output, set **Global RGB limit (includes external subprofiles)** to **15**. This ceiling also applies when an application requests a higher rate; effects and capture retain their own settings. A requested rate is not a guarantee of USB or internal LED refresh performance. Older configurations without this optional limit retain their previous behavior.
+
+Capture runs in a hidden, supervised process. If native capture crashes or stops responding, the RGB engine continues, using the configured capture fallback. Recovery retries wait 0.5, 1 and 2 seconds; after three unsuccessful retries, use **Retry capture** in Settings or change the source. Closing the parent also closes its capture process. Capture does not save recordings or images.
+
+Transient USB errors use the same bounded retry delays and revalidate the original interface and descriptor. **Disconnect RGB** cancels recovery. A conflict with the manufacturer's controller or a different/unverified device stops output. A slow successful transfer adjusts pacing instead of permanently disconnecting. If a driver does not finish cancellation, the status reports a blocked operation and prevents a second sender; unplugging the device may be necessary.
+
+`Ctrl+Shift+D` shows measured USB frequency, jitter, frame age, replaced frames, connection phase and capture-worker failures. Unchanged colors may be sent only once per second. Logs in `data/logs/` rotate locally and include startup, recovery and Rust panic information; review them for private information before sharing.
+
 If RGB cannot connect, verify the exact descriptor/revision, streaming mode and competing controllers. Open the developer console with `Ctrl+Shift+D` for local status. Frequency requests do not guarantee USB throughput; transfer time and device limits determine actual output. Never flash another model's firmware to make it look compatible.

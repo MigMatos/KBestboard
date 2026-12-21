@@ -209,6 +209,13 @@ pub struct Profile {
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct CaptureSettings {
+    /// Post-process full-monitor sidebars; null preserves the original spatial mapping.
+    #[serde(default)]
+    pub spatial_content_aspect: Option<f32>,
+    #[serde(default)]
+    pub spatial_edge_hold_ms: u32,
+    #[serde(default)]
+    pub fast_transients: bool,
     #[serde(default)]
     pub application: String,
     #[serde(default)]
@@ -240,6 +247,9 @@ pub struct Settings {
     pub render_fps: u32,
     #[serde(default = "default_device_fps")]
     pub device_fps: u32,
+    /// Host-wide output ceiling; external subprofiles cannot override this limit.
+    #[serde(default)]
+    pub device_fps_limit: Option<u32>,
     #[serde(default)]
     pub high_performance: bool,
     #[serde(default)]
@@ -299,6 +309,7 @@ impl Default for Config {
                 brightness: 1.,
                 render_fps: 20,
                 device_fps: default_device_fps(),
+                device_fps_limit: None,
                 high_performance: false,
                 auto_connect_lighting: false,
                 display_off: Default::default(),
@@ -308,6 +319,9 @@ impl Default for Config {
                 reduced_motion: false,
                 start_with_windows: false,
                 capture: CaptureSettings {
+                    spatial_content_aspect: None,
+                    spatial_edge_hold_ms: 0,
+                    fast_transients: false,
                     application: String::new(),
                     application_foreground_only: false,
                     video_fps: 1,
@@ -465,6 +479,7 @@ pub fn validate_settings(s: &Settings) -> anyhow::Result<()> {
         bounded(s.brightness, 0., 1.)
             && (1..=60).contains(&s.render_fps)
             && (1..=30).contains(&s.device_fps)
+            && s.device_fps_limit.is_none_or(|v| (1..=20).contains(&v))
             && bounded(s.load_compensation, 0., 0.9),
         "Brillo o frecuencia fuera de rango"
     );
@@ -475,6 +490,13 @@ pub fn validate_settings(s: &Settings) -> anyhow::Result<()> {
     anyhow::ensure!(
         s.capture.fallback.iter().all(|c| bounded(*c, 0., 1.)),
         "Color de respaldo inválido"
+    );
+    anyhow::ensure!(
+        s.capture
+            .spatial_content_aspect
+            .is_none_or(|v| bounded(v, 0.25, 4.))
+            && s.capture.spatial_edge_hold_ms <= 2000,
+        "Geometría o retención espacial fuera de rango"
     );
     if let Some([x, y, w, h]) = s.capture.region {
         anyhow::ensure!(

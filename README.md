@@ -33,10 +33,10 @@ cargo test --workspace --locked --release
 cargo clippy --workspace --locked --release -- -D warnings
 python scripts/check_publication.py
 python scripts/check_locales.py
-python scripts/package.py --portable dist/KBestboard-1.2.0
+python scripts/package.py --portable dist/KBestboard-1.2.1
 ```
 
-GitHub Actions builds/test packages on pull requests and `main`. A matching `v1.2.0` tag publishes the first release after checks pass. Build products and personal data are ignored and never committed. The public source archive uses Git's tracked-file list, not an unrestricted directory walk.
+GitHub Actions builds/test packages on pull requests and `main`. A matching `v1.2.1` tag publishes the release after checks pass. Build products and personal data are ignored and never committed. The public source archive uses Git's tracked-file list, not an unrestricted directory walk.
 
 ## Extend and contribute
 

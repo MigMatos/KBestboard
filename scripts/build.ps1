@@ -1,4 +1,4 @@
-param([switch]$Release, [switch]$Offline, [string]$TargetDirectory='target', [string]$OutputDirectory='dist\KBestboard-1.2.0')
+param([switch]$Release, [switch]$Offline, [string]$TargetDirectory='target', [string]$OutputDirectory='dist\KBestboard-1.2.1')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $root

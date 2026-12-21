@@ -757,5 +757,18 @@
   "Nivel capturado": "Уровень захвата",
   "Soltar apagados": "Держись подальше",
   "Liberar apagados": "Держись подальше",
-  "Configuration (*.json)|*.json": "Конфигурация (*.json)|*.json"
+  "Configuration (*.json)|*.json": "Конфигурация (*.json)|*.json",
+  "Límite RGB global (incluye subperfiles externos)": "Общий лимит RGB (включая внешние подпрофили)",
+  "Sin límite adicional": "Без дополнительного ограничения",
+  "Reintentar captura": "Повторить захват",
+  "Recuperando captura": "Восстановление захвата",
+  "Proceso de captura": "Процесс захвата",
+  "Recuperando RGB": "Восстановление RGB",
+  "USB bloqueado; reconexión detenida": "USB заблокирован; переподключение остановлено",
+  "Error RGB; vuelve a conectar": "Ошибка RGB; подключите заново",
+  "RGB conectado": "RGB подключён",
+  "RGB desconectado": "RGB отключён",
+  "Hay un motor de KBestboard activo en otra carpeta. Abre su editor o sal del motor desde la bandeja antes de cambiar de copia.": "Движок KBestboard уже запущен из другой папки. Откройте его редактор или завершите движок через значок в трее, прежде чем запускать другую копию.",
+  "Abrir editor del motor activo": "Открыть редактор работающего движка",
+  "Iluminación en pausa · Revisa Ajustes": "Подсветка приостановлена · Проверьте настройки"
 }

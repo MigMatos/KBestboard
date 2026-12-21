@@ -45,6 +45,11 @@ namespace K500
             runtime.Children.Add(Ui.Text("Frecuencia máxima de efectos (se reduce ante carga alta)", 12));
             runtime.Children.Add(fps);
             Choice(runtime, "Envíos RGB solicitados (Hz; máximo medido: 15)", Settings, "device_fps", new[] { "5", "8", "10", "12", "15", "20", "30" });
+            runtime.Children.Add(Ui.Text("Límite RGB global (incluye subperfiles externos)", 12));
+            var limits = new[] { "Sin límite adicional", "5", "8", "10", "12", "15", "20" };
+            var limit = Ui.Combo(limits, !Settings.ContainsKey("device_fps_limit") || Settings["device_fps_limit"] == null ? limits[0] : J.S(Settings["device_fps_limit"]));
+            limit.SelectionChanged += (s, e) => { if (limit.SelectedIndex < 0) return; Edit(() => Settings["device_fps_limit"] = limit.SelectedIndex == 0 ? null : (object)Int32.Parse(J.S(limit.SelectedItem))); };
+            runtime.Children.Add(limit);
             runtime.Children.Add(Ui.Text("Los valores superiores se limitan a la capacidad medida del teclado. La vista previa permanece independiente a 60 fps.", 12));
             AddSlider(runtime, "Límite de brillo del dispositivo (0–255; rango completo)", 0, 255, J.N(Settings["device_brightness_limit"]), v => Edit(() => Settings["device_brightness_limit"] = (int)v));
             AddSlider(runtime, "Compensación de carga (0–0,9): iguala la caída de brillo cuando muchas teclas se encienden a la vez", 0, 0.9, Settings.ContainsKey("load_compensation") ? J.N(Settings["load_compensation"]) : 0, v => Edit(() => Settings["load_compensation"] = Math.Round(v, 2)));
@@ -76,6 +81,7 @@ namespace K500
             capture.Children.Add(Ui.Text("Audio y pantalla", 18));
             captureStatus = Ui.Text("Captura detenida hasta activar una composición audiovisual", 12, "#82E4DA");
             capture.Children.Add(captureStatus);
+            capture.Children.Add(Ui.Button("Reintentar captura", async () => { try { await Bridge.Call(J.Obj("op", "retry_capture")); Notify("Recuperando captura"); } catch (Exception e) { Notify(e.Message, true); } }));
             capture.Children.Add(Ui.Text("Audio: mezcla de salida del sistema; no se guarda ninguna grabación. Los perfiles deciden cuándo activar el efecto, no filtran el audio por proceso.", 12, "#A9B9CF"));
             var audio = Ui.Combo(new[] { "Salida predeterminada" });
             var monitors = Ui.Combo(new[] { "Monitor 0" });

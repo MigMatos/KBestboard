@@ -1,7 +1,7 @@
 """Portable IPC contract tests; no physical HID or synthetic input operations."""
 import ctypes as c, ctypes.wintypes as w, json, struct, time, subprocess, argparse
 from pathlib import Path
-parser=argparse.ArgumentParser();parser.add_argument('--host',default='dist/KBestboard-1.2.0/kbestboard-host.exe');parser.add_argument('--output',default='test-output');args=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--host',default='dist/KBestboard-1.2.1/kbestboard-host.exe');parser.add_argument('--output',default='test-output');args=parser.parse_args()
 root=Path(__file__).resolve().parents[1];out=(root/args.output).resolve();out.mkdir(parents=True,exist_ok=True)
 pipe='K500Studio-integration-'+str(__import__('os').getpid())
 k=c.WinDLL('kernel32',use_last_error=True)
@@ -54,6 +54,9 @@ try:
     check('missing display profile rejected',not request({'op':'validate_config','config':invalid})['ok'])
     starter=json.loads((root/'examples/starter-config.json').read_text(encoding='utf8'))
     check('release starter profiles validate',ok({'op':'validate_config','config':starter})['valid'])
+    capture_example=json.loads((root/'examples/capture-options.json').read_text(encoding='utf8'))
+    example_config=json.loads(json.dumps(starter));example_config['profiles'][0]['settings']=capture_example
+    check('portable capture settings example validates',ok({'op':'validate_config','config':example_config})['valid'])
     config['profiles'][0]['scene']=hello['catalog'][8]['scene']
     config['groups']['WASD']=[36,55,56,57]
     config['macros']=[dict(id='test',name='Test virtual',repeat=2,steps=[dict(action='tap',key=65,delay_ms=20)])]
@@ -78,6 +81,13 @@ try:
     status=ok({'op':'status','preview_scene':hello['catalog'][8]['scene']})
     check('preview delivers 95 colors',len(status['frame']['colors'])==95)
     check('simulation mode explicit',status['mode']=='simulated')
+    current=ok({'op':'hello'})
+    current['config']['settings']['paused']=True
+    paused_revision=ok({'op':'save','config':current['config'],'revision':current['revision']})['revision']
+    check('saved global pause is visible in runtime status',ok({'op':'status'})['paused'] is True)
+    current['config']['settings']['paused']=False
+    ok({'op':'save','config':current['config'],'revision':paused_revision})
+    check('resuming clears runtime pause without enabling physical output',not ok({'op':'status'})['paused'] and not ok({'op':'status'})['lighting']['connected'])
     blank={'name':'Blank','layers':[],'blackout':[]}
     spec=hello['config']['profiles'][0]['entry']
     preview={'stage':'exit','progress':1.0,'time':1.0,'other_profile':None,'spec':spec}

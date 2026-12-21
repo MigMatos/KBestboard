@@ -757,5 +757,18 @@
   "Nivel capturado": "캡처 수준",
   "Soltar apagados": "계속 꺼져",
   "Liberar apagados": "계속 꺼져",
-  "Configuration (*.json)|*.json": "설정 (*.json)|*.json"
+  "Configuration (*.json)|*.json": "설정 (*.json)|*.json",
+  "Límite RGB global (incluye subperfiles externos)": "전체 RGB 제한 (외부 하위 프로필 포함)",
+  "Sin límite adicional": "추가 제한 없음",
+  "Reintentar captura": "캡처 다시 시도",
+  "Recuperando captura": "캡처 복구 중",
+  "Proceso de captura": "캡처 프로세스",
+  "Recuperando RGB": "RGB 복구 중",
+  "USB bloqueado; reconexión detenida": "USB 차단됨; 재연결 중지",
+  "Error RGB; vuelve a conectar": "RGB 오류; 다시 연결하세요",
+  "RGB conectado": "RGB 연결됨",
+  "RGB desconectado": "RGB 연결 해제됨",
+  "Hay un motor de KBestboard activo en otra carpeta. Abre su editor o sal del motor desde la bandeja antes de cambiar de copia.": "다른 폴더에서 KBestboard 엔진이 실행 중입니다. 해당 편집기를 열거나 트레이에서 엔진을 종료한 후 다른 사본으로 전환하세요.",
+  "Abrir editor del motor activo": "실행 중인 엔진의 편집기 열기",
+  "Iluminación en pausa · Revisa Ajustes": "조명 일시 중지됨 · 설정 확인"
 }

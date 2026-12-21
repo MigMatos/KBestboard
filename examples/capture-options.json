@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "capture": {
+    "video_fps": 1,
+    "monitor": 0,
+    "follow_active_monitor": true,
+    "region": null,
+    "fallback": [
+      0.12,
+      0.18,
+      0.3
+    ],
+    "audio_device": "",
+    "audio_fps": 30,
+    "application": "",
+    "application_foreground_only": false,
+    "spatial_content_aspect": 1.0,
+    "spatial_edge_hold_ms": 250,
+    "fast_transients": true
+  }
+}

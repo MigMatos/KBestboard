@@ -95,6 +95,14 @@ pub fn monitors() -> anyhow::Result<Vec<String>> {
     }
 }
 impl Video {
+    pub fn aspect(&self) -> f32 {
+        let (w, h) = self.source_size;
+        if self.rotation == 2 || self.rotation == 4 {
+            h as f32 / w.max(1) as f32
+        } else {
+            w as f32 / h.max(1) as f32
+        }
+    }
     pub fn open(settings: &CaptureSettings) -> anyhow::Result<Self> {
         unsafe {
             let factory: IDXGIFactory1 = CreateDXGIFactory1()?;
@@ -365,6 +373,14 @@ impl WindowCapture {
         let hwnd = find_window(&settings.application, settings.application_foreground_only)
             .ok_or_else(|| anyhow::anyhow!("Application window not available"))?;
         unsafe {
+            let mut pid = 0;
+            windows::Win32::UI::WindowsAndMessaging::GetWindowThreadProcessId(hwnd, Some(&mut pid));
+            anyhow::ensure!(
+                windows::Win32::UI::WindowsAndMessaging::IsWindow(Some(hwnd)).as_bool()
+                    && crate::ipc::Peer::for_pid(pid)
+                        .is_ok_and(|p| p.executable.eq_ignore_ascii_case(&settings.application)),
+                "Capture window changed before creation"
+            );
             let factory: IGraphicsCaptureItemInterop =
                 windows::core::factory::<GraphicsCaptureItem, IGraphicsCaptureItemInterop>()?;
             let item: GraphicsCaptureItem = factory.CreateForWindow(hwnd)?;

@@ -122,6 +122,15 @@ namespace K500
                     + " · audio " + J.S(d["audio"]) + " (" + Math.Round(J.N(d["audio_level"]) * 100) + " %) · vídeo " + J.S(d["video"])
                     + (m == null ? "" : " · " + String.Join(" · ", m.Where(p => !(p.Value is Dictionary<string, object>) && !(p.Value is List<object>)).Take(6).Select(p => p.Key + " " + (p.Value is double || p.Value is decimal ? Math.Round(J.N(p.Value), 2).ToString(System.Globalization.CultureInfo.InvariantCulture) : J.S(p.Value)))))
                     + (d["warning"] == null ? "" : "\n⚠ " + J.S(d["warning"]));
+                if (light != null && light.ContainsKey("phase")) {
+                    string phase = J.S(light["phase"]);
+                    string label = phase == "recovering" ? "Recuperando RGB" : phase == "blocked" ? "USB bloqueado; reconexión detenida" : phase == "faulted" ? "Error RGB; vuelve a conectar" : phase == "streaming" ? "RGB conectado" : "RGB desconectado";
+                    status.Text += "\n" + I18n.T(label) + " · " + Math.Round(J.N(light["actual_hz"]), 1) + " Hz";
+                    if (light["error"] != null) status.Text += " · " + J.S(light["error"]);
+                }
+                var capture = d.ContainsKey("capture_worker") ? d["capture_worker"] as Dictionary<string, object> : null;
+                if (capture != null && (J.S(capture["phase"]) == "faulted" || J.S(capture["phase"]) == "recovering"))
+                    status.Text += "\n" + I18n.T("Recuperando captura") + ": " + J.S(capture["error"]);
                 if (first || ++tick % 6 == 0)
                 {
                     lastLog = J.A(d["log"]);
@@ -170,6 +179,8 @@ namespace K500
                 sb.AppendLine("  " + J.S(p["id"]) + " [" + J.S(p["kind"]) + "] " + J.S(p["name"]));
             sb.AppendLine();
             sb.AppendLine("Registro en disco: " + J.S(d["log_path"]));
+            if (d.ContainsKey("lighting") && d["lighting"] != null) sb.AppendLine("RGB: " + J.Json(d["lighting"]));
+            if (d.ContainsKey("capture_worker")) sb.AppendLine(I18n.T("Proceso de captura") + ": " + J.Json(d["capture_worker"]));
             var rates = d["capture_rates"] as Dictionary<string, object>;
             if (rates != null) sb.AppendLine("Capturas: " + String.Join(" · ", rates.Select(p => p.Key + " " + J.S(p.Value))));
             if (sessions.Text != sb.ToString()) sessions.Text = sb.ToString();

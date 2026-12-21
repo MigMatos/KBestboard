@@ -1,4 +1,4 @@
-use crate::{Shared, audio, platform, power, video};
+use crate::{Shared, platform, power, video};
 use k500_core::{
     effects::{self, Signals},
     model::{Config, Scene},
@@ -236,7 +236,7 @@ pub fn run(state: Shared) {
             rule = "Prueba en vivo · sin guardar automáticamente".into();
         }
         let settings = target.settings.apply(&config.settings);
-        if requested_fps != settings.render_fps {
+        if requested_fps != settings.render_fps || config.settings.high_performance {
             fps = settings.render_fps;
             requested_fps = settings.render_fps;
         }
@@ -316,7 +316,7 @@ pub fn run(state: Shared) {
             settings.clone()
         };
         if let Some(output) = &lighting {
-            output.set_fps(settings.device_fps);
+            output.set_fps(settings.device_fps, config.settings.device_fps_limit);
             output.set_brightness_limit(settings.device_brightness_limit);
         }
         let output_status = lighting.as_ref().map(|l| l.status()).unwrap_or_default();
@@ -414,9 +414,8 @@ pub fn run(state: Shared) {
         let render_hz = if preview_consumer {
             preview_fps.clamp(1, 60)
         } else if physical {
-            fps.min(settings.render_fps)
-                .min(output_status.output_hz)
-                .max(1)
+            // Capture must see short frames even when USB is capped/adapting below render FPS.
+            fps.min(settings.render_fps).max(1)
         } else {
             fps
         };
@@ -753,6 +752,8 @@ pub fn run(state: Shared) {
                     && fps > 5
                 {
                     fps = (fps / 2).max(5);
+                } else if m.cpu_percent < 0.6 && fps < settings.render_fps {
+                    fps = (fps + 1).min(settings.render_fps);
                 }
                 s.metrics = m;
                 s.original = platform::original_running();
@@ -1059,35 +1060,26 @@ fn dark_keys(config: &k500_core::model::Config) -> Vec<(u32, u32, u32, u32)> {
     keys
 }
 struct CaptureWorker {
+    spatial: k500_core::screen_spatial::SpatialFill,
+    source: crate::capture::Source,
     dark_keys: Vec<(u32, u32, u32, u32)>,
     signals: Signals,
-    sound: Option<audio::Audio>,
-    screen: Option<video::Video>,
     capture_key: String,
-    last_audio: Instant,
-    last_video: Instant,
     screen_target: Vec<[f32; 3]>,
     screen_eased_at: Instant,
-    audio_retry: Instant,
-    video_retry: Instant,
     audio_msg: String,
     video_msg: String,
 }
 impl CaptureWorker {
     fn new() -> Self {
-        let now = Instant::now();
         Self {
-            signals: Signals::default(),
-            sound: None,
-            screen: None,
-            capture_key: String::new(),
-            last_audio: now - Duration::from_secs(10),
-            last_video: now - Duration::from_secs(10),
-            screen_target: vec![],
+            spatial: Default::default(),
+            source: crate::capture::Source::new(),
             dark_keys: vec![],
-            screen_eased_at: now,
-            audio_retry: now,
-            video_retry: now,
+            signals: Signals::default(),
+            capture_key: String::new(),
+            screen_target: vec![],
+            screen_eased_at: Instant::now(),
             audio_msg: String::new(),
             video_msg: String::new(),
         }
@@ -1101,117 +1093,81 @@ impl CaptureWorker {
         video_available: bool,
     ) -> (u32, u32) {
         let (needs_audio, needs_video) = needs;
-        let past = Instant::now() - Duration::from_secs(10);
         let audio_hz = settings
             .audio_fps
             .min(render_hz.saturating_mul(2))
             .clamp(1, 120);
         let video_hz = settings.video_fps.min(render_hz).max(1);
-        let key = {
-            let mut source = settings.clone();
-            source.video_fps = 0;
-            source.audio_fps = 0;
-            source.smoothing_ms = 0;
-            serde_json::to_string(&source).unwrap_or_default()
-        };
-        if key != self.capture_key {
-            self.sound = None;
-            self.screen = None;
+        let mut identity = settings.clone();
+        identity.audio_fps = 0;
+        identity.video_fps = 0;
+        identity.smoothing_ms = 0;
+        let key = serde_json::to_string(&identity).unwrap_or_default();
+        if self.capture_key != key {
+            self.spatial = Default::default();
             self.signals = Signals::default();
+            self.screen_target.clear();
             self.capture_key = key;
-            self.audio_retry = Instant::now();
-            self.video_retry = Instant::now();
-            self.last_audio = past;
-            self.last_video = past;
         }
+        let sample = self.source.poll(
+            settings,
+            if running && needs_audio { audio_hz } else { 0 },
+            if running && needs_video && video_available {
+                video_hz
+            } else {
+                0
+            },
+        );
+        let dt = self.screen_eased_at.elapsed().as_secs_f32();
+        let release = (-dt / 0.18).exp();
+        self.signals.level = sample.level.max(self.signals.level * release);
+        for (shown, value) in self.signals.bands.iter_mut().zip(sample.bands) {
+            *shown = value.max(*shown * release);
+        }
+        self.audio_msg = if running && needs_audio {
+            sample.audio
+        } else {
+            "Inactivo · sin consumidor".into()
+        };
+        self.video_msg = if running && needs_video && video_available {
+            sample.video
+        } else {
+            "Inactivo · sin consumidor".into()
+        };
         self.signals.fallback = settings.fallback;
         self.signals.clock = power::clock();
-        if running && needs_audio {
-            if self.sound.is_none() && Instant::now() >= self.audio_retry {
-                match audio::Audio::open(&settings.audio_device, &settings.audio_application) {
-                    Ok(a) => {
-                        self.sound = Some(a);
-                        self.audio_msg = if settings.audio_application.is_empty() {
-                            "WASAPI · en vivo".into()
-                        } else {
-                            "WASAPI · proceso".into()
-                        };
-                    }
-                    Err(e) => {
-                        self.audio_msg = format!("Audio no disponible: {e}");
-                        self.audio_retry = Instant::now() + Duration::from_secs(5);
-                    }
-                }
-            }
-            if self.last_audio.elapsed() >= Duration::from_secs_f64(1. / audio_hz as f64) {
-                let dt = self.last_audio.elapsed().as_secs_f32().min(1.);
-                self.last_audio = Instant::now();
-                if let Some(a) = self.sound.as_mut() {
-                    match a.read() {
-                        Ok((level, bands)) => {
-                            let release = (-dt / 0.18).exp();
-                            self.signals.level = level.max(self.signals.level * release);
-                            for (i, v) in bands.iter().enumerate() {
-                                self.signals.bands[i] = v.max(self.signals.bands[i] * release);
-                            }
-                        }
-                        Err(e) => {
-                            self.audio_msg = e.to_string();
-                            self.sound = None;
-                            self.signals.level = 0.;
-                            self.signals.bands = [0.; 16];
-                            self.audio_retry = Instant::now() + Duration::from_secs(5);
-                        }
-                    }
-                }
-            }
-        } else {
-            self.sound = None;
+        if !running || !needs_audio {
             self.signals.level = 0.;
             self.signals.bands = [0.; 16];
-            self.audio_msg = "Inactivo · sin consumidor".into();
         }
-        if running && needs_video && video_available {
-            if self.screen.as_ref().is_some_and(|v: &video::Video| {
-                settings.application.is_empty()
-                    && settings.follow_active_monitor
-                    && video::monitor_for_foreground() != v.monitor
-            }) {
-                self.screen = None;
-                self.signals.screen_valid = false;
-                self.video_retry = Instant::now();
+        self.signals.screen_valid = sample.screen_valid && sample.screen.len() == 384;
+        if self.signals.screen_valid {
+            if self.signals.screen.len() != sample.screen.len() {
+                self.signals.screen = sample.screen.clone();
             }
-            if self.screen.is_none() && Instant::now() >= self.video_retry {
-                match video::Video::open(settings) {
-                    Ok(v) => {
-                        self.screen = Some(v);
-                        self.video_msg = if settings.application.is_empty() {
-                            "DXGI \u{b7} en vivo".into()
-                        } else {
-                            "Windows Graphics Capture \u{b7} ventana".into()
-                        };
-                        self.last_video = past;
-                    }
-                    Err(e) => {
-                        self.video_msg = format!("Vídeo no disponible: {e}");
-                        self.video_retry = Instant::now() + Duration::from_millis(750);
-                    }
-                }
+            self.screen_target = sample.screen;
+            if let Some(aspect) = settings.spatial_content_aspect {
+                self.spatial.apply(
+                    &mut self.screen_target,
+                    32,
+                    12,
+                    sample.screen_aspect,
+                    aspect,
+                    settings.spatial_edge_hold_ms,
+                    dt,
+                );
             }
+            self.signals.screen_width = 32;
+            self.signals.screen_height = 12;
             let eased = self.screen_eased_at.elapsed().as_secs_f32();
             self.screen_eased_at = Instant::now();
-            if settings.smoothing_ms == 0 {
-                if self.signals.screen.len() == self.screen_target.len() {
-                    self.signals.screen.copy_from_slice(&self.screen_target);
-                }
-            } else if self.signals.screen.len() == self.screen_target.len() {
-                let follow = 1. - (-eased / (settings.smoothing_ms as f32 / 1000.)).exp();
-                for (shown, target) in self.signals.screen.iter_mut().zip(&self.screen_target) {
-                    for j in 0..3 {
-                        shown[j] += (target[j] - shown[j]) * follow;
-                    }
-                }
-            }
+            k500_core::screen_spatial::follow(
+                &mut self.signals.screen,
+                &self.screen_target,
+                eased,
+                settings.smoothing_ms,
+                settings.fast_transients,
+            );
             if self.signals.screen_valid {
                 self.signals.screen_stats = k500_core::screen::analyze(
                     &self.signals.screen,
@@ -1234,36 +1190,10 @@ impl CaptureWorker {
             for d in &mut self.signals.dark {
                 d.step(&self.signals.screen_stats, self.signals.screen_valid, eased);
             }
-            if self.last_video.elapsed() >= Duration::from_secs_f64(1. / video_hz as f64) {
-                self.last_video = Instant::now();
-                if let Some(v) = self.screen.as_mut() {
-                    match v.capture(settings) {
-                        Ok(Some(colors)) => {
-                            if self.signals.screen.len() != colors.len()
-                                || !self.signals.screen_valid
-                            {
-                                self.signals.screen = colors.clone();
-                            }
-                            self.screen_target = colors;
-                            self.signals.screen_width = 32;
-                            self.signals.screen_height = 12;
-                            self.signals.screen_valid = true;
-                        }
-                        Ok(None) => {}
-                        Err(e) => {
-                            self.video_msg = e.to_string();
-                            self.screen = None;
-                            self.signals.screen_valid = false;
-                            self.video_retry = Instant::now() + Duration::from_millis(750);
-                        }
-                    }
-                }
-            }
         } else {
-            self.screen = None;
-            self.signals.screen_valid = false;
             self.signals.screen.clear();
-            self.video_msg = "Inactivo · sin consumidor".into();
+            self.screen_target.clear();
+            self.screen_eased_at = Instant::now();
         }
         (audio_hz, video_hz)
     }

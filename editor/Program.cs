@@ -10,6 +10,7 @@ namespace K500
 {
     static class Program
     {
+        public static string PendingEditor;
         [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern IntPtr FindWindow(string className, string title);
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ShowWindow(IntPtr window, int command);
@@ -49,6 +50,9 @@ namespace K500
                     }
                     app.Run(window);
                 }
+                // Release the shared editor mutex before opening the active host's copy.
+                if (PendingEditor != null)
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(PendingEditor, "--pipe \"" + Bridge.PipeName + "\"") { UseShellExecute = false });
             }
             catch (Exception e) { File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "editor-error.log"), e.ToString()); MessageBox.Show(e.Message, "KBestboard"); }
         }
